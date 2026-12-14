@@ -1,0 +1,4 @@
+/embed
+  Content-Security-Policy: frame-ancestors *
+/embed/*
+  Content-Security-Policy: frame-ancestors *

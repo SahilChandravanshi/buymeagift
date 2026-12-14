@@ -1,0 +1,1033 @@
+import { useMemo, useState } from 'react'
+import {
+  Check,
+  Code2,
+  Copy,
+  FolderInput,
+  Image as ImageIcon,
+  IndianRupee,
+  Link2,
+  MessageSquareHeart,
+  Plus,
+  SlidersHorizontal,
+  Sparkles,
+  UserCircle2,
+  X,
+} from 'lucide-react'
+import { Navbar } from '@/components/Navbar'
+import { Footer } from '@/components/Footer'
+import { GiftCard } from '@/components/GiftCard'
+import { CustomAvatar } from '@/components/CustomAvatar'
+import { AvatarStudioModal } from '@/components/AvatarStudioModal'
+import {
+  AVATAR_BG_COLORS,
+  AvatarConfig,
+  decodeConfig,
+  DEFAULT_AVATAR,
+  DEFAULT_CONFIG,
+  EMOJI_CATEGORIES,
+  encodeConfig,
+  extractEncodedFromInput,
+  GiftConfig,
+  GiftTier,
+  isValidUpiId,
+  DEFAULT_RADIUS,
+  MAX_RADIUS,
+  MAX_TIERS,
+  MIN_RADIUS,
+  MIN_TIERS,
+  SocialLinks,
+  STARTER_PACKS,
+  THEMES,
+} from '@/lib/config'
+import { useTheme } from '@/context/ThemeContext'
+
+export function BuilderPage() {
+  const { theme, setTheme } = useTheme()
+  const [config, setConfig] = useState<Omit<GiftConfig, 'theme'>>({
+    name: DEFAULT_CONFIG.name,
+    bio: DEFAULT_CONFIG.bio,
+    upiId: DEFAULT_CONFIG.upiId,
+    avatarUrl: DEFAULT_CONFIG.avatarUrl,
+    avatar: DEFAULT_CONFIG.avatar,
+    borderRadius: DEFAULT_CONFIG.borderRadius,
+    giftLabel: DEFAULT_CONFIG.giftLabel,
+    thankYouMessage: DEFAULT_CONFIG.thankYouMessage,
+    tiers: DEFAULT_CONFIG.tiers,
+    socials: DEFAULT_CONFIG.socials,
+  })
+
+  const [activePackId, setActivePackId] = useState<string>('gifts')
+  const [avatarModalOpen, setAvatarModalOpen] = useState(false)
+  const [openIconPickerIdx, setOpenIconPickerIdx] = useState<number | null>(null)
+  const [activeTab, setActiveTab] = useState<'link' | 'embed' | 'floating'>('link')
+  const [copiedKey, setCopiedKey] = useState<'link' | 'embed' | 'floating' | null>(null)
+
+  const [showLoader, setShowLoader] = useState(false)
+  const [loadInput, setLoadInput] = useState('')
+  const [loadStatus, setLoadStatus] = useState<'idle' | 'success' | 'error'>('idle')
+
+  const fullConfig: GiftConfig = useMemo(
+    () => ({
+      ...config,
+      theme,
+    }),
+    [config, theme]
+  )
+
+  const encoded = useMemo(() => encodeConfig(fullConfig), [fullConfig])
+  const origin = typeof window !== 'undefined' ? window.location.origin : ''
+  const shareUrl = `${origin}/p?d=${encoded}`
+  const embedUrl = `${origin}/embed?d=${encoded}`
+
+  const iframeSnippet = `<iframe src="${embedUrl}" width="460" height="680" style="border:none; border-radius:${config.borderRadius}px; max-width:100%;" loading="lazy"></iframe>`
+
+  const floatingSnippet = `<!-- Buy Me a Gift Floating Button -->
+<button id="bmag-btn" onclick="document.getElementById('bmag-modal').style.display='flex'" style="position:fixed;bottom:20px;right:20px;z-index:9998;background:#18181b;color:#fff;border:none;border-radius:999px;padding:12px 18px;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.2);">🎁 Buy me a ${config.giftLabel || 'Gift'}</button>
+<div id="bmag-modal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
+  <iframe src="${embedUrl}" width="460" height="680" style="border:none;border-radius:${config.borderRadius}px;max-width:100%;max-height:92vh;background:transparent;"></iframe>
+</div>`
+
+  const upiValid = isValidUpiId(config.upiId)
+  const canAddTier = config.tiers.length < MAX_TIERS
+  const canRemoveTier = config.tiers.length > MIN_TIERS
+
+  const applyStarterPack = (packId: string) => {
+    const pack = STARTER_PACKS.find((p) => p.id === packId)
+    if (!pack) return
+    setActivePackId(pack.id)
+    setConfig((prev) => ({
+      ...prev,
+      giftLabel: pack.giftLabel,
+      tiers: pack.tiers.map((t) => ({ ...t })),
+    }))
+    setOpenIconPickerIdx(null)
+  }
+
+  const updateTier = (index: number, patch: Partial<GiftTier>) => {
+    setConfig((prev) => {
+      const next = [...prev.tiers]
+      next[index] = { ...next[index], ...patch }
+      return { ...prev, tiers: next }
+    })
+  }
+
+  const addTier = () => {
+    if (!canAddTier) return
+    setConfig((prev) => {
+      const lastAmt = prev.tiers[prev.tiers.length - 1]?.amount ?? 100
+      const nextAmt = lastAmt < 100 ? 150 : lastAmt < 500 ? lastAmt + 150 : lastAmt + 500
+      return {
+        ...prev,
+        tiers: [
+          ...prev.tiers,
+          {
+            icon: '🎁',
+            name: 'Special Gift',
+            tagline: 'Extra appreciation',
+            amount: Math.min(100000, nextAmt),
+          },
+        ],
+      }
+    })
+  }
+
+  const removeTier = (index: number) => {
+    if (!canRemoveTier) return
+    setConfig((prev) => ({
+      ...prev,
+      tiers: prev.tiers.filter((_, i) => i !== index),
+    }))
+    setOpenIconPickerIdx(null)
+  }
+
+  const updateAvatar = (patch: Partial<AvatarConfig>) => {
+    setConfig((prev) => ({
+      ...prev,
+      avatar: { ...prev.avatar, ...patch },
+    }))
+  }
+
+  const updateSocial = (key: keyof SocialLinks, value: string) => {
+    setConfig((prev) => ({
+      ...prev,
+      socials: { ...prev.socials, [key]: value },
+    }))
+  }
+
+  const handleLoadExisting = () => {
+    const raw = extractEncodedFromInput(loadInput)
+    const parsed = decodeConfig(raw)
+    if (!parsed) {
+      setLoadStatus('error')
+      return
+    }
+    setConfig({
+      name: parsed.name,
+      bio: parsed.bio,
+      upiId: parsed.upiId,
+      avatarUrl: parsed.avatarUrl,
+      avatar: parsed.avatar ?? DEFAULT_AVATAR,
+      borderRadius: parsed.borderRadius ?? DEFAULT_RADIUS,
+      giftLabel: parsed.giftLabel,
+      thankYouMessage: parsed.thankYouMessage,
+      tiers: parsed.tiers,
+      socials: parsed.socials,
+    })
+    setTheme(parsed.theme)
+    setActivePackId('')
+    setLoadStatus('success')
+    setTimeout(() => {
+      setShowLoader(false)
+      setLoadInput('')
+      setLoadStatus('idle')
+    }, 900)
+  }
+
+  const copyText = async (text: string, key: 'link' | 'embed' | 'floating') => {
+    await navigator.clipboard.writeText(text)
+    setCopiedKey(key)
+    setTimeout(() => setCopiedKey(null), 2000)
+  }
+
+  const activeThemeName = THEMES.find((t) => t.id === theme)?.name ?? 'Light'
+
+  return (
+    <div
+      className="min-h-screen flex flex-col transition-colors duration-200"
+      style={{ backgroundColor: 'var(--bg-page)', color: 'var(--text-primary)' }}
+    >
+      <Navbar previewUrl={shareUrl} />
+
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        {/* Compact Header + Edit Existing Link Toggle */}
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
+              Customize your UPI gift page
+            </h1>
+            <p className="mt-0.5 text-xs sm:text-sm" style={{ color: 'var(--text-secondary)' }}>
+              Pick a starter pack, customize your gift ladder, and switch themes from the top-right
+              menu.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowLoader((prev) => !prev)
+              setLoadStatus('idle')
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-opacity hover:opacity-85 cursor-pointer self-start sm:self-auto"
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-primary)',
+              border: '1px solid var(--border-color)',
+            }}
+          >
+            <FolderInput className="w-3.5 h-3.5" />
+            Edit Existing Link
+          </button>
+        </div>
+
+        {/* Collapsible "Load Existing Link" Bar */}
+        {showLoader && (
+          <div
+            className="mb-4 p-3 rounded-xl flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--border-color)',
+              boxShadow: 'var(--shadow-card)',
+            }}
+          >
+            <input
+              type="text"
+              value={loadInput}
+              onChange={(e) => {
+                setLoadInput(e.target.value)
+                setLoadStatus('idle')
+              }}
+              placeholder="Paste your existing /p?d=... or /embed?d=... link here"
+              className="flex-1 px-3 py-1.5 rounded-lg text-xs font-mono outline-none"
+              style={{
+                backgroundColor: 'var(--bg-input)',
+                border: `1px solid ${loadStatus === 'error' ? '#ef4444' : 'var(--border-color)'}`,
+                color: 'var(--text-primary)',
+              }}
+            />
+            <button
+              type="button"
+              onClick={handleLoadExisting}
+              className="px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer shrink-0"
+              style={{
+                backgroundColor: 'var(--accent)',
+                color: 'var(--accent-fg)',
+              }}
+            >
+              {loadStatus === 'success' ? 'Loaded!' : 'Load into Builder'}
+            </button>
+            {loadStatus === 'error' && (
+              <span className="text-xs text-red-500">Invalid link format.</span>
+            )}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-start">
+          {/* Left: Compact Builder Form */}
+          <div className="lg:col-span-7 space-y-6">
+            {/* Section 1: Creator Profile & UPI */}
+            <section
+              className="p-5 sm:p-6 rounded-2xl space-y-5"
+              style={{
+                backgroundColor: 'var(--bg-card)',
+                border: '1px solid var(--border-color)',
+                boxShadow: 'var(--shadow-card)',
+              }}
+            >
+              <div className="flex items-center gap-1.5">
+                <UserCircle2 className="w-4 h-4 opacity-75" />
+                <h2 className="text-sm font-semibold">Profile &amp; Getting Paid</h2>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1 opacity-80">
+                    Display Name
+                  </label>
+                  <input
+                    type="text"
+                    value={config.name}
+                    onChange={(e) => setConfig({ ...config, name: e.target.value })}
+                    placeholder="Your Name"
+                    className="w-full px-2.5 py-1.5 rounded-lg text-xs outline-none"
+                    style={{
+                      backgroundColor: 'var(--bg-input)',
+                      border: '1px solid var(--border-color)',
+                      color: 'var(--text-primary)',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1 opacity-80">
+                    Gift Label
+                  </label>
+                  <input
+                    type="text"
+                    value={config.giftLabel}
+                    onChange={(e) => setConfig({ ...config, giftLabel: e.target.value })}
+                    placeholder="Gift, Chai, Coffee..."
+                    className="w-full px-2.5 py-1.5 rounded-lg text-xs outline-none"
+                    style={{
+                      backgroundColor: 'var(--bg-input)',
+                      border: '1px solid var(--border-color)',
+                      color: 'var(--text-primary)',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1 opacity-80">
+                    Your UPI ID
+                  </label>
+                  <input
+                    type="text"
+                    value={config.upiId}
+                    onChange={(e) => setConfig({ ...config, upiId: e.target.value })}
+                    placeholder="yourname@upi"
+                    className="w-full px-2.5 py-1.5 rounded-lg text-xs font-mono outline-none"
+                    style={{
+                      backgroundColor: 'var(--bg-input)',
+                      border: `1px solid ${upiValid ? 'var(--border-color)' : '#ef4444'}`,
+                      color: 'var(--text-primary)',
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Profile Picture & Avatar Popup Trigger */}
+              <div
+                className="p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-3"
+                style={{
+                  backgroundColor: 'var(--bg-muted)',
+                  border: '1px solid var(--border-color)',
+                }}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    className="h-12 w-12 rounded-full overflow-hidden shrink-0 flex items-center justify-center"
+                    style={{
+                      border: '1.5px solid var(--border-color)',
+                      backgroundColor: 'var(--bg-card)',
+                    }}
+                  >
+                    {config.avatar.mode === 'avatar' ? (
+                      <CustomAvatar avatar={config.avatar} size={48} />
+                    ) : config.avatar.mode === 'photo' && config.avatarUrl ? (
+                      <img src={config.avatarUrl} alt={config.name} className="h-full w-full object-cover" />
+                    ) : (
+                      <span
+                        className="h-full w-full flex items-center justify-center text-xs font-bold"
+                        style={{
+                          backgroundColor:
+                            AVATAR_BG_COLORS.find((c) => c.id === config.avatar.bgColor)?.hex ||
+                            'var(--accent)',
+                          color:
+                            config.avatar.bgColor === 'theme'
+                              ? 'var(--accent-fg)'
+                              : config.avatar.bgColor === '27272a'
+                                ? '#ffffff'
+                                : '#18181b',
+                        }}
+                      >
+                        {(config.name.trim() || 'Your Name')
+                          .split(' ')
+                          .filter(Boolean)
+                          .map((n) => n[0])
+                          .join('')
+                          .toUpperCase()
+                          .slice(0, 2)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold flex items-center gap-1.5">
+                      <ImageIcon className="w-3.5 h-3.5 opacity-75" />
+                      Profile Picture &amp; Avatar
+                    </div>
+                    <p className="text-[11px] mt-0.5 truncate" style={{ color: 'var(--text-secondary)' }}>
+                      {config.avatar.mode === 'avatar'
+                        ? `Custom ${config.avatar.gender === 'female' ? 'Female' : 'Male'} Avatar`
+                        : config.avatar.mode === 'photo'
+                          ? 'Custom Photo'
+                          : 'Initials Badge'}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setAvatarModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-opacity hover:opacity-90 cursor-pointer shrink-0"
+                  style={{
+                    backgroundColor: 'var(--accent)',
+                    color: 'var(--accent-fg)',
+                  }}
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  Customize Avatar / Photo
+                </button>
+              </div>
+
+              {!upiValid && (
+                <p className="text-[11px] text-red-500">
+                  Use a valid UPI ID format like yourname@okaxis or yourname@upi
+                </p>
+              )}
+
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1 opacity-80">
+                  Short Bio
+                </label>
+                <textarea
+                  rows={2}
+                  value={config.bio}
+                  onChange={(e) => setConfig({ ...config, bio: e.target.value })}
+                  placeholder="Optional short bio..."
+                  className="w-full px-2.5 py-1.5 rounded-lg text-xs outline-none resize-none"
+                  style={{
+                    backgroundColor: 'var(--bg-input)',
+                    border: '1px solid var(--border-color)',
+                    color: 'var(--text-primary)',
+                  }}
+                />
+              </div>
+
+              {/* Optional Social Proof Links */}
+              <div className="pt-4" style={{ borderTop: '1px solid var(--border-color)' }}>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1.5 opacity-80">
+                  Social Proof Links{' '}
+                  <span className="normal-case font-normal opacity-60">(optional)</span>
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+                  <input
+                    type="text"
+                    value={config.socials.github ?? ''}
+                    onChange={(e) => updateSocial('github', e.target.value)}
+                    placeholder="github.com/..."
+                    className="px-2.5 py-1.5 rounded-lg text-xs outline-none"
+                    style={{
+                      backgroundColor: 'var(--bg-input)',
+                      border: '1px solid var(--border-color)',
+                      color: 'var(--text-primary)',
+                    }}
+                  />
+                  <input
+                    type="text"
+                    value={config.socials.twitter ?? ''}
+                    onChange={(e) => updateSocial('twitter', e.target.value)}
+                    placeholder="x.com/..."
+                    className="px-2.5 py-1.5 rounded-lg text-xs outline-none"
+                    style={{
+                      backgroundColor: 'var(--bg-input)',
+                      border: '1px solid var(--border-color)',
+                      color: 'var(--text-primary)',
+                    }}
+                  />
+                  <input
+                    type="text"
+                    value={config.socials.instagram ?? ''}
+                    onChange={(e) => updateSocial('instagram', e.target.value)}
+                    placeholder="instagram.com/..."
+                    className="px-2.5 py-1.5 rounded-lg text-xs outline-none"
+                    style={{
+                      backgroundColor: 'var(--bg-input)',
+                      border: '1px solid var(--border-color)',
+                      color: 'var(--text-primary)',
+                    }}
+                  />
+                  <input
+                    type="text"
+                    value={config.socials.youtube ?? ''}
+                    onChange={(e) => updateSocial('youtube', e.target.value)}
+                    placeholder="youtube.com/@..."
+                    className="px-2.5 py-1.5 rounded-lg text-xs outline-none"
+                    style={{
+                      backgroundColor: 'var(--bg-input)',
+                      border: '1px solid var(--border-color)',
+                      color: 'var(--text-primary)',
+                    }}
+                  />
+                  <input
+                    type="text"
+                    value={config.socials.website ?? ''}
+                    onChange={(e) => updateSocial('website', e.target.value)}
+                    placeholder="website.com"
+                    className="col-span-2 sm:col-span-1 px-2.5 py-1.5 rounded-lg text-xs outline-none"
+                    style={{
+                      backgroundColor: 'var(--bg-input)',
+                      border: '1px solid var(--border-color)',
+                      color: 'var(--text-primary)',
+                    }}
+                  />
+                </div>
+              </div>
+              {/* Widget Border Roundness */}
+              <div className="pt-4" style={{ borderTop: '1px solid var(--border-color)' }}>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider opacity-80">
+                    Widget Border Roundness
+                  </label>
+                  <div className="flex items-center gap-1">
+                    {[
+                      { label: 'Sharp', val: 0 },
+                      { label: 'Subtle', val: 8 },
+                      { label: 'Medium', val: 16 },
+                      { label: 'Soft', val: 22 },
+                      { label: 'Max', val: 28 },
+                    ].map((preset) => {
+                      const active = config.borderRadius === preset.val
+                      return (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          onClick={() => setConfig({ ...config, borderRadius: preset.val })}
+                          className="px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors cursor-pointer"
+                          style={{
+                            backgroundColor: active ? 'var(--accent)' : 'var(--bg-muted)',
+                            color: active ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                          }}
+                        >
+                          {preset.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="range"
+                    min={MIN_RADIUS}
+                    max={MAX_RADIUS}
+                    step={1}
+                    value={config.borderRadius}
+                    onChange={(e) =>
+                      setConfig({ ...config, borderRadius: Number(e.target.value) })
+                    }
+                    className="flex-1 h-1.5 rounded-lg cursor-pointer accent-current"
+                    style={{ color: 'var(--accent)' }}
+                  />
+                  <span
+                    className="w-12 text-right text-xs font-mono font-semibold"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    {config.borderRadius}px
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            {/* Section 2: The Gift Ladder + 11 Starter Packs */}
+            <section
+              className="p-5 sm:p-6 rounded-2xl space-y-5"
+              style={{
+                backgroundColor: 'var(--bg-card)',
+                border: '1px solid var(--border-color)',
+                boxShadow: 'var(--shadow-card)',
+              }}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-semibold flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 opacity-75" />
+                    The Gift Ladder
+                  </h2>
+                  <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                    Pick a 1-click starter pack or customize ({config.tiers.length}/{MAX_TIERS}{' '}
+                    tiers, min {MIN_TIERS}).
+                  </p>
+                </div>
+              </div>
+
+              {/* 1-Click Starter Packs */}
+              <div>
+                <div
+                  className="text-[10px] font-semibold uppercase tracking-wider mb-1.5"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  1-Click Starter Packs ({STARTER_PACKS.length} Niches)
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {STARTER_PACKS.map((pack) => {
+                    const active = activePackId === pack.id
+                    return (
+                      <button
+                        key={pack.id}
+                        type="button"
+                        onClick={() => applyStarterPack(pack.id)}
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition-all cursor-pointer"
+                        style={{
+                          backgroundColor: active ? 'var(--accent)' : 'var(--bg-muted)',
+                          color: active ? 'var(--accent-fg)' : 'var(--text-primary)',
+                          border: `1px solid ${active ? 'var(--accent)' : 'var(--border-color)'}`,
+                        }}
+                      >
+                        <span>{pack.emoji}</span>
+                        <span>{pack.label}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* Editable Tier Rows */}
+              <div className="space-y-2">
+                {config.tiers.map((tier, idx) => (
+                  <div
+                    key={idx}
+                    className="relative p-2 rounded-lg flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
+                    style={{
+                      backgroundColor: 'var(--bg-muted)',
+                      border: '1px solid var(--border-color)',
+                    }}
+                  >
+                    {/* Icon Picker Trigger */}
+                    <div className="relative flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOpenIconPickerIdx(openIconPickerIdx === idx ? null : idx)
+                        }
+                        title="Choose from full emoji pack"
+                        className="h-9 w-9 rounded-md flex items-center justify-center text-xl cursor-pointer shrink-0 transition-transform hover:scale-105"
+                        style={{
+                          backgroundColor: 'var(--bg-card)',
+                          border: '1px solid var(--border-color)',
+                        }}
+                      >
+                        {tier.icon || '🎁'}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => removeTier(idx)}
+                        disabled={!canRemoveTier}
+                        className="sm:hidden ml-auto p-1.5 rounded-md opacity-65 disabled:opacity-20"
+                        style={{ color: 'var(--text-primary)' }}
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+
+                      {/* Full Categorized Emoji Pack Popover */}
+                      {openIconPickerIdx === idx && (
+                        <div
+                          className="absolute left-0 top-11 z-40 w-72 sm:w-80 p-3 rounded-xl"
+                          style={{
+                            backgroundColor: 'var(--bg-card)',
+                            border: '1px solid var(--border-color)',
+                            boxShadow: 'var(--shadow-card)',
+                          }}
+                        >
+                          <div className="flex items-center justify-between mb-2">
+                            <span
+                              className="text-[11px] font-semibold uppercase tracking-wider"
+                              style={{ color: 'var(--text-secondary)' }}
+                            >
+                              Full Emoji Pack
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setOpenIconPickerIdx(null)}
+                              className="p-0.5 opacity-60 hover:opacity-100 cursor-pointer"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+
+                          <input
+                            type="text"
+                            maxLength={4}
+                            value={tier.icon}
+                            onChange={(e) => updateTier(idx, { icon: e.target.value })}
+                            placeholder="Or type/paste any custom emoji..."
+                            className="w-full px-2.5 py-1.5 rounded-lg text-xs mb-2 outline-none"
+                            style={{
+                              backgroundColor: 'var(--bg-input)',
+                              border: '1px solid var(--border-color)',
+                              color: 'var(--text-primary)',
+                            }}
+                          />
+
+                          <div className="max-h-56 overflow-y-auto pr-1 space-y-2.5">
+                            {EMOJI_CATEGORIES.map((cat) => (
+                              <div key={cat.label}>
+                                <div
+                                  className="text-[10px] font-semibold uppercase tracking-wider mb-1 px-0.5"
+                                  style={{ color: 'var(--text-secondary)' }}
+                                >
+                                  {cat.label}
+                                </div>
+                                <div className="grid grid-cols-7 gap-1">
+                                  {cat.emojis.map((emoji) => (
+                                    <button
+                                      key={emoji}
+                                      type="button"
+                                      onClick={() => {
+                                        updateTier(idx, { icon: emoji })
+                                        setOpenIconPickerIdx(null)
+                                      }}
+                                      className="h-8 w-8 rounded-md flex items-center justify-center text-lg hover:scale-115 transition-transform cursor-pointer"
+                                      style={{
+                                        backgroundColor:
+                                          tier.icon === emoji ? 'var(--bg-muted)' : 'transparent',
+                                      }}
+                                    >
+                                      {emoji}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Tier Name */}
+                    <input
+                      type="text"
+                      value={tier.name}
+                      maxLength={28}
+                      onChange={(e) => updateTier(idx, { name: e.target.value })}
+                      placeholder="Gift name"
+                      className="sm:w-36 px-2.5 py-1.5 rounded-md text-xs font-medium outline-none"
+                      style={{
+                        backgroundColor: 'var(--bg-card)',
+                        border: '1px solid var(--border-color)',
+                        color: 'var(--text-primary)',
+                      }}
+                    />
+
+                    {/* Tier Tagline */}
+                    <input
+                      type="text"
+                      value={tier.tagline}
+                      maxLength={45}
+                      onChange={(e) => updateTier(idx, { tagline: e.target.value })}
+                      placeholder="Short tagline..."
+                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-md text-xs outline-none"
+                      style={{
+                        backgroundColor: 'var(--bg-card)',
+                        border: '1px solid var(--border-color)',
+                        color: 'var(--text-primary)',
+                      }}
+                    />
+
+                    {/* Tier Amount */}
+                    <div
+                      className="sm:w-24 flex items-center gap-1 px-2 py-1.5 rounded-md shrink-0"
+                      style={{
+                        backgroundColor: 'var(--bg-card)',
+                        border: '1px solid var(--border-color)',
+                      }}
+                    >
+                      <IndianRupee
+                        className="w-3 h-3 shrink-0"
+                        style={{ color: 'var(--text-secondary)' }}
+                      />
+                      <input
+                        type="number"
+                        min="1"
+                        max="100000"
+                        value={tier.amount === 0 ? '' : tier.amount}
+                        onChange={(e) =>
+                          updateTier(idx, {
+                            amount: Math.max(0, Math.min(100000, Number(e.target.value) || 0)),
+                          })
+                        }
+                        className="w-full min-w-0 bg-transparent text-xs font-semibold font-mono outline-none"
+                        style={{ color: 'var(--text-primary)' }}
+                      />
+                    </div>
+
+                    {/* Desktop Remove Button */}
+                    <button
+                      type="button"
+                      onClick={() => removeTier(idx)}
+                      disabled={!canRemoveTier}
+                      title={
+                        canRemoveTier ? 'Remove tier' : `Minimum ${MIN_TIERS} tiers required`
+                      }
+                      className="hidden sm:flex p-1.5 rounded-md opacity-65 hover:opacity-100 disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer shrink-0"
+                      style={{ color: 'var(--text-primary)' }}
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+
+                {/* + Add a Step Button right below the steps (up to 6) */}
+                <button
+                  type="button"
+                  onClick={addTier}
+                  disabled={!canAddTier}
+                  className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-medium transition-opacity cursor-pointer hover:opacity-90 disabled:opacity-35 disabled:cursor-not-allowed"
+                  style={{
+                    backgroundColor: 'var(--bg-input)',
+                    color: 'var(--text-primary)',
+                    border: '1.5px dashed var(--border-color)',
+                  }}
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  {canAddTier
+                    ? `Add a Step (${config.tiers.length}/${MAX_TIERS})`
+                    : `Maximum ${MAX_TIERS} Steps Reached`}
+                </button>
+              </div>
+
+              {/* Custom Thank-You Message */}
+              <div className="pt-4" style={{ borderTop: '1px solid var(--border-color)' }}>
+                <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider mb-1 opacity-80">
+                  <MessageSquareHeart className="w-3.5 h-3.5" />
+                  Thank-You Message
+                </label>
+                <input
+                  type="text"
+                  maxLength={160}
+                  value={config.thankYouMessage}
+                  onChange={(e) => setConfig({ ...config, thankYouMessage: e.target.value })}
+                  placeholder="Thank you so much for your support!"
+                  className="w-full px-2.5 py-1.5 rounded-lg text-xs outline-none"
+                  style={{
+                    backgroundColor: 'var(--bg-input)',
+                    border: '1px solid var(--border-color)',
+                    color: 'var(--text-primary)',
+                  }}
+                />
+              </div>
+            </section>
+
+            {/* Section 3: Share & Embed Output */}
+            <section
+              className="p-5 sm:p-6 rounded-2xl"
+              style={{
+                backgroundColor: 'var(--bg-card)',
+                border: '1px solid var(--border-color)',
+                boxShadow: 'var(--shadow-card)',
+              }}
+            >
+              <div className="flex flex-wrap gap-1.5 mb-3">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('link')}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                  style={{
+                    backgroundColor: activeTab === 'link' ? 'var(--accent)' : 'var(--bg-muted)',
+                    color: activeTab === 'link' ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                  }}
+                >
+                  <Link2 className="w-3.5 h-3.5" />
+                  Shareable Link
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('embed')}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                  style={{
+                    backgroundColor: activeTab === 'embed' ? 'var(--accent)' : 'var(--bg-muted)',
+                    color: activeTab === 'embed' ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                  }}
+                >
+                  <Code2 className="w-3.5 h-3.5" />
+                  Inline Widget (iframe)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('floating')}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                  style={{
+                    backgroundColor:
+                      activeTab === 'floating' ? 'var(--accent)' : 'var(--bg-muted)',
+                    color:
+                      activeTab === 'floating' ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                  }}
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Floating Corner Button
+                </button>
+              </div>
+
+              {activeTab === 'link' && (
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    readOnly
+                    value={shareUrl}
+                    className="flex-1 px-3 py-1.5 rounded-lg text-xs font-mono truncate outline-none"
+                    style={{
+                      backgroundColor: 'var(--bg-muted)',
+                      border: '1px solid var(--border-color)',
+                      color: 'var(--text-secondary)',
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => copyText(shareUrl, 'link')}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer shrink-0"
+                    style={{
+                      backgroundColor: 'var(--accent)',
+                      color: 'var(--accent-fg)',
+                    }}
+                  >
+                    {copiedKey === 'link' ? (
+                      <Check className="w-3.5 h-3.5" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    {copiedKey === 'link' ? 'Copied' : 'Copy Link'}
+                  </button>
+                </div>
+              )}
+
+              {activeTab === 'embed' && (
+                <div className="space-y-2">
+                  <textarea
+                    readOnly
+                    rows={2}
+                    value={iframeSnippet}
+                    className="w-full px-3 py-1.5 rounded-lg text-xs font-mono resize-none outline-none"
+                    style={{
+                      backgroundColor: 'var(--bg-muted)',
+                      border: '1px solid var(--border-color)',
+                      color: 'var(--text-secondary)',
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => copyText(iframeSnippet, 'embed')}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
+                    style={{
+                      backgroundColor: 'var(--accent)',
+                      color: 'var(--accent-fg)',
+                    }}
+                  >
+                    {copiedKey === 'embed' ? (
+                      <Check className="w-3.5 h-3.5" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    {copiedKey === 'embed' ? 'Copied iframe Code' : 'Copy iframe Code'}
+                  </button>
+                </div>
+              )}
+
+              {activeTab === 'floating' && (
+                <div className="space-y-2">
+                  <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                    Paste before <code>&lt;/body&gt;</code> on any website to add a floating corner
+                    button.
+                  </p>
+                  <textarea
+                    readOnly
+                    rows={4}
+                    value={floatingSnippet}
+                    className="w-full px-3 py-1.5 rounded-lg text-xs font-mono resize-none outline-none"
+                    style={{
+                      backgroundColor: 'var(--bg-muted)',
+                      border: '1px solid var(--border-color)',
+                      color: 'var(--text-secondary)',
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => copyText(floatingSnippet, 'floating')}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
+                    style={{
+                      backgroundColor: 'var(--accent)',
+                      color: 'var(--accent-fg)',
+                    }}
+                  >
+                    {copiedKey === 'floating' ? (
+                      <Check className="w-3.5 h-3.5" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    {copiedKey === 'floating' ? 'Copied Floating Snippet' : 'Copy Floating Widget'}
+                  </button>
+                </div>
+              )}
+            </section>
+          </div>
+
+          {/* Right: Sticky Balanced Live Preview */}
+          <div className="lg:col-span-5 lg:sticky lg:top-20 w-full max-w-[460px] mx-auto lg:ml-auto lg:mr-0">
+            <div className="flex items-center justify-between mb-1.5 px-1">
+              <span
+                className="text-[11px] font-semibold uppercase tracking-wider"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                Live Preview
+              </span>
+              <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                Theme: {activeThemeName}
+              </span>
+            </div>
+            <GiftCard config={fullConfig} compact fullWidth />
+          </div>
+        </div>
+      </main>
+
+      <AvatarStudioModal
+        open={avatarModalOpen}
+        onClose={() => setAvatarModalOpen(false)}
+        displayName={config.name}
+        avatar={config.avatar}
+        avatarUrl={config.avatarUrl}
+        onUpdateAvatar={updateAvatar}
+        onUpdateAvatarUrl={(url) => setConfig((prev) => ({ ...prev, avatarUrl: url }))}
+      />
+
+      <Footer />
+    </div>
+  )
+}
