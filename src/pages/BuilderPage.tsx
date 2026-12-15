@@ -9,6 +9,7 @@ import {
   Link2,
   MessageSquareHeart,
   Plus,
+  Search,
   SlidersHorizontal,
   Sparkles,
   UserCircle2,
@@ -25,13 +26,13 @@ import {
   decodeConfig,
   DEFAULT_AVATAR,
   DEFAULT_CONFIG,
-  EMOJI_CATEGORIES,
   encodeConfig,
   extractEncodedFromInput,
   GiftConfig,
   GiftTier,
   isValidUpiId,
   DEFAULT_RADIUS,
+  EMOJI_CATEGORIES,
   MAX_RADIUS,
   MAX_TIERS,
   MIN_RADIUS,
@@ -40,6 +41,7 @@ import {
   STARTER_PACKS,
   THEMES,
 } from '@/lib/config'
+import { ALL_EMOJIS } from '@/lib/emojis'
 import { useTheme } from '@/context/ThemeContext'
 
 export function BuilderPage() {
@@ -60,6 +62,7 @@ export function BuilderPage() {
   const [activePackId, setActivePackId] = useState<string>('gifts')
   const [avatarModalOpen, setAvatarModalOpen] = useState(false)
   const [openIconPickerIdx, setOpenIconPickerIdx] = useState<number | null>(null)
+  const [emojiSearch, setEmojiSearch] = useState('')
   const [activeTab, setActiveTab] = useState<'link' | 'embed' | 'floating'>('link')
   const [copiedKey, setCopiedKey] = useState<'link' | 'embed' | 'floating' | null>(null)
 
@@ -75,17 +78,23 @@ export function BuilderPage() {
     [config, theme]
   )
 
+  const searchedEmojis = useMemo(() => {
+    const q = emojiSearch.trim().toLowerCase()
+    if (!q) return []
+    return ALL_EMOJIS.filter((item) => item.n.includes(q) || item.e === q)
+  }, [emojiSearch])
+
   const encoded = useMemo(() => encodeConfig(fullConfig), [fullConfig])
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
   const shareUrl = `${origin}/p?d=${encoded}`
   const embedUrl = `${origin}/embed?d=${encoded}`
 
-  const iframeSnippet = `<iframe src="${embedUrl}" width="460" height="680" style="border:none; border-radius:${config.borderRadius}px; max-width:100%;" loading="lazy"></iframe>`
+  const iframeSnippet = `<iframe src="${embedUrl}" width="460" height="720" style="border:none; border-radius:${config.borderRadius}px; max-width:100%;" loading="lazy"></iframe>`
 
   const floatingSnippet = `<!-- Buy Me a Gift Floating Button -->
 <button id="bmag-btn" onclick="document.getElementById('bmag-modal').style.display='flex'" style="position:fixed;bottom:20px;right:20px;z-index:9998;background:#18181b;color:#fff;border:none;border-radius:999px;padding:12px 18px;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.2);">🎁 Buy me a ${config.giftLabel || 'Gift'}</button>
 <div id="bmag-modal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
-  <iframe src="${embedUrl}" width="460" height="680" style="border:none;border-radius:${config.borderRadius}px;max-width:100%;max-height:92vh;background:transparent;"></iframe>
+  <iframe src="${embedUrl}" width="460" height="720" style="border:none;border-radius:${config.borderRadius}px;max-width:100%;max-height:92vh;background:transparent;"></iframe>
 </div>`
 
   const upiValid = isValidUpiId(config.upiId)
@@ -355,8 +364,12 @@ export function BuilderPage() {
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className="h-12 w-12 rounded-full overflow-hidden shrink-0 flex items-center justify-center"
+                    className="h-12 w-12 overflow-hidden shrink-0 flex items-center justify-center transition-all"
                     style={{
+                      borderRadius:
+                        config.avatar.frameShape === 'square'
+                          ? `${Math.round(config.borderRadius * 0.65)}px`
+                          : '9999px',
                       border: '1.5px solid var(--border-color)',
                       backgroundColor: 'var(--bg-card)',
                     }}
@@ -658,14 +671,14 @@ export function BuilderPage() {
                         <X className="w-3.5 h-3.5" />
                       </button>
 
-                      {/* Full Categorized Emoji Pack Popover */}
+                      {/* Categorized Emoji Selector + Full All-Emoji Search (1,280+ Emojis) */}
                       {openIconPickerIdx === idx && (
                         <div
-                          className="absolute left-0 top-11 z-40 w-72 sm:w-80 p-3 rounded-xl"
+                          className="absolute left-0 top-11 z-40 w-80 sm:w-96 p-3 rounded-xl"
                           style={{
                             backgroundColor: 'var(--bg-card)',
                             border: '1px solid var(--border-color)',
-                            boxShadow: 'var(--shadow-card)',
+                            boxShadow: '0 16px 40px rgba(0,0,0,0.28)',
                           }}
                         >
                           <div className="flex items-center justify-between mb-2">
@@ -673,61 +686,114 @@ export function BuilderPage() {
                               className="text-[11px] font-semibold uppercase tracking-wider"
                               style={{ color: 'var(--text-secondary)' }}
                             >
-                              Full Emoji Pack
+                              {emojiSearch.trim()
+                                ? `Search Results (${searchedEmojis.length})`
+                                : 'Choose Emoji'}
                             </span>
                             <button
                               type="button"
-                              onClick={() => setOpenIconPickerIdx(null)}
+                              onClick={() => {
+                                setOpenIconPickerIdx(null)
+                                setEmojiSearch('')
+                              }}
                               className="p-0.5 opacity-60 hover:opacity-100 cursor-pointer"
                             >
                               <X className="w-3.5 h-3.5" />
                             </button>
                           </div>
 
-                          <input
-                            type="text"
-                            maxLength={4}
-                            value={tier.icon}
-                            onChange={(e) => updateTier(idx, { icon: e.target.value })}
-                            placeholder="Or type/paste any custom emoji..."
-                            className="w-full px-2.5 py-1.5 rounded-lg text-xs mb-2 outline-none"
+                          {/* Search Bar across all 1,284+ emojis */}
+                          <div
+                            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg mb-2.5"
                             style={{
                               backgroundColor: 'var(--bg-input)',
                               border: '1px solid var(--border-color)',
-                              color: 'var(--text-primary)',
                             }}
-                          />
+                          >
+                            <Search className="w-3.5 h-3.5 shrink-0 opacity-60" />
+                            <input
+                              type="text"
+                              value={emojiSearch}
+                              onChange={(e) => setEmojiSearch(e.target.value)}
+                              placeholder="Search any emoji (chai, gem, rocket, gym...)"
+                              className="w-full bg-transparent text-xs outline-none"
+                              style={{ color: 'var(--text-primary)' }}
+                            />
+                            {emojiSearch && (
+                              <button
+                                type="button"
+                                onClick={() => setEmojiSearch('')}
+                                className="opacity-60 hover:opacity-100 cursor-pointer"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            )}
+                          </div>
 
-                          <div className="max-h-56 overflow-y-auto pr-1 space-y-2.5">
-                            {EMOJI_CATEGORIES.map((cat) => (
-                              <div key={cat.label}>
-                                <div
-                                  className="text-[10px] font-semibold uppercase tracking-wider mb-1 px-0.5"
-                                  style={{ color: 'var(--text-secondary)' }}
-                                >
-                                  {cat.label}
-                                </div>
-                                <div className="grid grid-cols-7 gap-1">
-                                  {cat.emojis.map((emoji) => (
+                          <div className="max-h-60 overflow-y-auto pr-1 space-y-3">
+                            {emojiSearch.trim() ? (
+                              searchedEmojis.length > 0 ? (
+                                <div className="grid grid-cols-8 gap-1">
+                                  {searchedEmojis.map((item, eIdx) => (
                                     <button
-                                      key={emoji}
+                                      key={`${item.e}-${eIdx}`}
                                       type="button"
+                                      title={item.n}
                                       onClick={() => {
-                                        updateTier(idx, { icon: emoji })
+                                        updateTier(idx, { icon: item.e })
                                         setOpenIconPickerIdx(null)
+                                        setEmojiSearch('')
                                       }}
                                       className="h-8 w-8 rounded-md flex items-center justify-center text-lg hover:scale-115 transition-transform cursor-pointer"
                                       style={{
                                         backgroundColor:
-                                          tier.icon === emoji ? 'var(--bg-muted)' : 'transparent',
+                                          tier.icon === item.e ? 'var(--bg-muted)' : 'transparent',
                                       }}
                                     >
-                                      {emoji}
+                                      {item.e}
                                     </button>
                                   ))}
                                 </div>
-                              </div>
-                            ))}
+                              ) : (
+                                <div
+                                  className="py-6 text-center text-xs"
+                                  style={{ color: 'var(--text-secondary)' }}
+                                >
+                                  No matching emojis found.
+                                </div>
+                              )
+                            ) : (
+                              EMOJI_CATEGORIES.map((cat) => (
+                                <div key={cat.label}>
+                                  <div
+                                    className="text-[10px] font-semibold uppercase tracking-wider mb-1 px-0.5"
+                                    style={{ color: 'var(--text-secondary)' }}
+                                  >
+                                    {cat.label}
+                                  </div>
+                                  <div className="grid grid-cols-8 gap-1">
+                                    {cat.emojis.map((emoji) => (
+                                      <button
+                                        key={emoji}
+                                        type="button"
+                                        onClick={() => {
+                                          updateTier(idx, { icon: emoji })
+                                          setOpenIconPickerIdx(null)
+                                          setEmojiSearch('')
+                                        }}
+                                        className="h-8 w-8 rounded-md flex items-center justify-center text-lg hover:scale-115 transition-transform cursor-pointer"
+                                        style={{
+                                          backgroundColor:
+                                            tier.icon === emoji ? 'var(--bg-muted)' : 'transparent',
+                                        }}
+                                      >
+                                        {emoji}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </div>
+                              ))
+                            )}
                           </div>
                         </div>
                       )}
@@ -1023,6 +1089,7 @@ export function BuilderPage() {
         displayName={config.name}
         avatar={config.avatar}
         avatarUrl={config.avatarUrl}
+        borderRadius={config.borderRadius}
         onUpdateAvatar={updateAvatar}
         onUpdateAvatarUrl={(url) => setConfig((prev) => ({ ...prev, avatarUrl: url }))}
       />

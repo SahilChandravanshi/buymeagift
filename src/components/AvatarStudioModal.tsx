@@ -4,6 +4,7 @@ import { CustomAvatar } from '@/components/CustomAvatar'
 import {
   AVATAR_BG_COLORS,
   AvatarConfig,
+  AvatarFrameShape,
   AvatarGender,
   AvatarMode,
   CLOTHING_COLORS,
@@ -19,7 +20,9 @@ import {
   HAIR_STYLES,
   HEADWEAR_STYLES,
   MOUTH_STYLES,
+  MUSTACHE_STYLES,
   NOSE_PIN_STYLES,
+  resolveColorHex,
   SKIN_TONES,
 } from '@/lib/config'
 
@@ -29,6 +32,7 @@ interface AvatarStudioModalProps {
   displayName: string
   avatar: AvatarConfig
   avatarUrl: string
+  borderRadius: number
   onUpdateAvatar: (patch: Partial<AvatarConfig>) => void
   onUpdateAvatarUrl: (url: string) => void
 }
@@ -41,6 +45,7 @@ export function AvatarStudioModal({
   displayName,
   avatar,
   avatarUrl,
+  borderRadius,
   onUpdateAvatar,
   onUpdateAvatarUrl,
 }: AvatarStudioModalProps) {
@@ -48,11 +53,20 @@ export function AvatarStudioModal({
 
   useEffect(() => {
     if (!open) return
+    const prevBodyOverflow = document.body.style.overflow
+    const prevHtmlOverflow = document.documentElement.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
+
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
     document.addEventListener('keydown', handleKey)
-    return () => document.removeEventListener('keydown', handleKey)
+    return () => {
+      document.body.style.overflow = prevBodyOverflow
+      document.documentElement.style.overflow = prevHtmlOverflow
+      document.removeEventListener('keydown', handleKey)
+    }
   }, [open, onClose])
 
   if (!open) return null
@@ -66,6 +80,7 @@ export function AvatarStudioModal({
       onUpdateAvatar({
         gender: 'female',
         facialHair: 'none',
+        mustache: 'none',
         hairStyle: femaleHair ? avatar.hairStyle : 'longWavy',
         clothingStyle: femaleCloth ? avatar.clothingStyle : 'top',
       })
@@ -94,6 +109,7 @@ export function AvatarStudioModal({
       eyebrowStyle: pickRandom(EYEBROW_STYLES).id,
       mouthStyle: pickRandom(MOUTH_STYLES).id,
       facialHair: avatar.gender === 'male' ? pickRandom(FACIAL_HAIR_STYLES).id : 'none',
+      mustache: avatar.gender === 'male' ? pickRandom(MUSTACHE_STYLES).id : 'none',
       glasses: pickRandom(GLASSES_STYLES).id,
       headwear: pickRandom(HEADWEAR_STYLES).id,
       headphones: Math.random() > 0.72,
@@ -143,6 +159,19 @@ export function AvatarStudioModal({
   const initialsBgObj = AVATAR_BG_COLORS.find((c) => c.id === avatar.bgColor)
   const customInitialsBg = initialsBgObj?.hex || ''
   const customInitialsFg = avatar.bgColor === '27272a' ? '#ffffff' : '#18181b'
+
+  const previewFrameRadius =
+    avatar.frameShape === 'square' ? `${Math.round(Math.max(0, Math.min(28, borderRadius)) * 0.65)}px` : '9999px'
+  const currentHairHex = resolveColorHex(avatar.hairColor, HAIR_COLORS, '#1e1b18')
+  const currentEyebrowHex =
+    avatar.eyebrowColor === 'match'
+      ? currentHairHex
+      : resolveColorHex(avatar.eyebrowColor, HAIR_COLORS, '#1e1b18')
+  const currentFacialHairHex =
+    avatar.facialHairColor === 'match'
+      ? currentHairHex
+      : resolveColorHex(avatar.facialHairColor, HAIR_COLORS, '#1e1b18')
+  const currentClothHex = resolveColorHex(avatar.clothingColor, CLOTHING_COLORS, '#27272a')
 
   const filteredHairStyles = HAIR_STYLES.filter(
     (h) => h.gender === 'all' || h.gender === avatar.gender
@@ -259,41 +288,80 @@ export function AvatarStudioModal({
           )}
         </div>
 
-        {/* Modal Body */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-            {/* Left Column: Large Live Preview */}
-            <div className="md:col-span-4 flex flex-col items-center gap-4">
-              <div
-                className="h-44 w-44 rounded-full overflow-hidden flex items-center justify-center shadow-md"
-                style={{
-                  border: '3px solid var(--border-color)',
-                  backgroundColor: 'var(--bg-muted)',
-                }}
-              >
-                {avatar.mode === 'avatar' ? (
-                  <CustomAvatar avatar={avatar} size={176} />
-                ) : avatar.mode === 'photo' && avatarUrl ? (
-                  <img src={avatarUrl} alt={displayName} className="h-full w-full object-cover" />
-                ) : (
-                  <div
-                    className="h-full w-full flex items-center justify-center text-4xl font-bold tracking-wide"
-                    style={{
-                      backgroundColor: customInitialsBg || 'var(--accent)',
-                      color: customInitialsBg ? customInitialsFg : 'var(--accent-fg)',
-                    }}
-                  >
-                    {initials || <Gift className="w-12 h-12" />}
-                  </div>
-                )}
+        {/* Modal Body: Pinned Preview (top on mobile, left on desktop) + Independently Scrollable Controls */}
+        <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
+          {/* Pinned Live Preview Pane */}
+          <div
+            className="shrink-0 md:w-64 p-4 sm:p-5 flex flex-row md:flex-col items-center justify-center gap-4 border-b md:border-b-0 md:border-r"
+            style={{
+              borderColor: 'var(--border-color)',
+              backgroundColor: 'var(--bg-card)',
+            }}
+          >
+            <div
+              className="h-28 w-28 sm:h-36 sm:w-36 md:h-44 md:w-44 overflow-hidden flex items-center justify-center shadow-md shrink-0 transition-all"
+              style={{
+                borderRadius: previewFrameRadius,
+                border: '3px solid var(--border-color)',
+                backgroundColor: 'var(--bg-muted)',
+              }}
+            >
+              {avatar.mode === 'avatar' ? (
+                <CustomAvatar avatar={avatar} size={176} className="w-full h-full" />
+              ) : avatar.mode === 'photo' && avatarUrl ? (
+                <img src={avatarUrl} alt={displayName} className="h-full w-full object-cover" />
+              ) : (
+                <div
+                  className="h-full w-full flex items-center justify-center text-3xl md:text-4xl font-bold tracking-wide"
+                  style={{
+                    backgroundColor: customInitialsBg || 'var(--accent)',
+                    color: customInitialsBg ? customInitialsFg : 'var(--accent-fg)',
+                  }}
+                >
+                  {initials || <Gift className="w-10 h-10 md:w-12 md:h-12" />}
+                </div>
+              )}
+            </div>
+
+            <div className="w-full max-w-[190px] md:max-w-none space-y-2.5">
+              {/* Frame Shape Selector (Circular vs Square using Widget Border Roundness) */}
+              <div className="space-y-1">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-center opacity-75">
+                  Frame Shape
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {(
+                    [
+                      { id: 'circle', label: 'Circular' },
+                      { id: 'square', label: 'Square' },
+                    ] as { id: AvatarFrameShape; label: string }[]
+                  ).map((fr) => {
+                    const active = (avatar.frameShape ?? 'circle') === fr.id
+                    return (
+                      <button
+                        key={fr.id}
+                        type="button"
+                        onClick={() => onUpdateAvatar({ frameShape: fr.id })}
+                        className="py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                        style={{
+                          backgroundColor: active ? 'var(--accent)' : 'var(--bg-muted)',
+                          color: active ? 'var(--accent-fg)' : 'var(--text-primary)',
+                          border: `1px solid ${active ? 'var(--accent)' : 'var(--border-color)'}`,
+                        }}
+                      >
+                        {fr.label}
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
 
               {avatar.mode === 'avatar' && (
-                <div className="w-full space-y-2">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-center opacity-75">
+                <div className="space-y-1">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-center opacity-75">
                     Gender Style
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-1.5">
                     {(
                       [
                         { id: 'male', label: 'Male' },
@@ -306,7 +374,7 @@ export function AvatarStudioModal({
                           key={g.id}
                           type="button"
                           onClick={() => handleGenderSwitch(g.id)}
-                          className="py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                          className="py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
                           style={{
                             backgroundColor: active ? 'var(--accent)' : 'var(--bg-muted)',
                             color: active ? 'var(--accent-fg)' : 'var(--text-primary)',
@@ -321,9 +389,10 @@ export function AvatarStudioModal({
                 </div>
               )}
             </div>
+          </div>
 
-            {/* Right Column: Controls */}
-            <div className="md:col-span-8 space-y-4">
+          {/* Scrollable Customization Controls Pane */}
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-4">
               {avatar.mode === 'initials' && (
                 <div className="space-y-4">
                   <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
@@ -505,31 +574,117 @@ export function AvatarStudioModal({
                       </div>
 
                       {avatar.gender === 'male' && (
-                        <div>
-                          <div className="text-xs font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
-                            Facial Hair
+                        <>
+                          <div>
+                            <div className="text-xs font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
+                              Beard
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {FACIAL_HAIR_STYLES.map((fh) => {
+                                const active = avatar.facialHair === fh.id
+                                return (
+                                  <button
+                                    key={fh.id}
+                                    type="button"
+                                    onClick={() => onUpdateAvatar({ facialHair: fh.id })}
+                                    className="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
+                                    style={{
+                                      backgroundColor: active ? 'var(--accent)' : 'var(--bg-muted)',
+                                      color: active ? 'var(--accent-fg)' : 'var(--text-primary)',
+                                      border: `1px solid ${active ? 'var(--accent)' : 'var(--border-color)'}`,
+                                    }}
+                                  >
+                                    {fh.label}
+                                  </button>
+                                )
+                              })}
+                            </div>
                           </div>
-                          <div className="flex flex-wrap gap-1.5">
-                            {FACIAL_HAIR_STYLES.map((fh) => {
-                              const active = avatar.facialHair === fh.id
-                              return (
+
+                          <div>
+                            <div className="text-xs font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
+                              Mustache
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {MUSTACHE_STYLES.map((ms) => {
+                                const active = avatar.mustache === ms.id
+                                return (
+                                  <button
+                                    key={ms.id}
+                                    type="button"
+                                    onClick={() => onUpdateAvatar({ mustache: ms.id })}
+                                    className="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
+                                    style={{
+                                      backgroundColor: active ? 'var(--accent)' : 'var(--bg-muted)',
+                                      color: active ? 'var(--accent-fg)' : 'var(--text-primary)',
+                                      border: `1px solid ${active ? 'var(--accent)' : 'var(--border-color)'}`,
+                                    }}
+                                  >
+                                    {ms.label}
+                                  </button>
+                                )
+                              })}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="text-xs font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
+                              Beard &amp; Mustache Color
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => onUpdateAvatar({ facialHairColor: 'match' })}
+                                className="px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
+                                style={{
+                                  backgroundColor:
+                                    avatar.facialHairColor === 'match' ? 'var(--accent)' : 'var(--bg-muted)',
+                                  color:
+                                    avatar.facialHairColor === 'match' ? 'var(--accent-fg)' : 'var(--text-primary)',
+                                  border: `1px solid ${
+                                    avatar.facialHairColor === 'match' ? 'var(--accent)' : 'var(--border-color)'
+                                  }`,
+                                }}
+                              >
+                                Match Hair
+                              </button>
+                              {HAIR_COLORS.map((hc) => (
                                 <button
-                                  key={fh.id}
+                                  key={hc.id}
                                   type="button"
-                                  onClick={() => onUpdateAvatar({ facialHair: fh.id })}
-                                  className="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
+                                  title={hc.label}
+                                  onClick={() => onUpdateAvatar({ facialHairColor: hc.id })}
+                                  className="h-7 w-7 rounded-full cursor-pointer transition-transform hover:scale-110"
                                   style={{
-                                    backgroundColor: active ? 'var(--accent)' : 'var(--bg-muted)',
-                                    color: active ? 'var(--accent-fg)' : 'var(--text-primary)',
-                                    border: `1px solid ${active ? 'var(--accent)' : 'var(--border-color)'}`,
+                                    backgroundColor: hc.hex,
+                                    border:
+                                      avatar.facialHairColor === hc.id
+                                        ? '3px solid var(--text-primary)'
+                                        : '1px solid rgba(0,0,0,0.22)',
                                   }}
-                                >
-                                  {fh.label}
-                                </button>
-                              )
-                            })}
+                                />
+                              ))}
+                              <label
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer"
+                                style={{
+                                  backgroundColor: 'var(--bg-muted)',
+                                  color: 'var(--text-primary)',
+                                  border: avatar.facialHairColor.startsWith('#')
+                                    ? '2px solid var(--text-primary)'
+                                    : '1px solid var(--border-color)',
+                                }}
+                              >
+                                <input
+                                  type="color"
+                                  value={currentFacialHairHex}
+                                  onChange={(e) => onUpdateAvatar({ facialHairColor: e.target.value })}
+                                  className="h-5 w-5 rounded-full border-0 bg-transparent cursor-pointer p-0"
+                                />
+                                <span>Custom</span>
+                              </label>
+                            </div>
                           </div>
-                        </div>
+                        </>
                       )}
                     </div>
                   )}
@@ -567,7 +722,7 @@ export function AvatarStudioModal({
                         <div className="text-xs font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
                           Hair Color
                         </div>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           {HAIR_COLORS.map((hc) => (
                             <button
                               key={hc.id}
@@ -580,10 +735,28 @@ export function AvatarStudioModal({
                                 border:
                                   avatar.hairColor === hc.id
                                     ? '3px solid var(--text-primary)'
-                                    : '1px solid rgba(0,0,0,0.2)',
+                                    : '1px solid rgba(0,0,0,0.22)',
                               }}
                             />
                           ))}
+                          <label
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer"
+                            style={{
+                              backgroundColor: 'var(--bg-muted)',
+                              color: 'var(--text-primary)',
+                              border: avatar.hairColor.startsWith('#')
+                                ? '2px solid var(--text-primary)'
+                                : '1px solid var(--border-color)',
+                            }}
+                          >
+                            <input
+                              type="color"
+                              value={currentHairHex}
+                              onChange={(e) => onUpdateAvatar({ hairColor: e.target.value })}
+                              className="h-5 w-5 rounded-full border-0 bg-transparent cursor-pointer p-0"
+                            />
+                            <span>Custom</span>
+                          </label>
                         </div>
                       </div>
                     </div>
@@ -641,6 +814,64 @@ export function AvatarStudioModal({
                               </button>
                             )
                           })}
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="text-xs font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
+                          Eyebrow Color
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => onUpdateAvatar({ eyebrowColor: 'match' })}
+                            className="px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
+                            style={{
+                              backgroundColor:
+                                avatar.eyebrowColor === 'match' ? 'var(--accent)' : 'var(--bg-muted)',
+                              color:
+                                avatar.eyebrowColor === 'match' ? 'var(--accent-fg)' : 'var(--text-primary)',
+                              border: `1px solid ${
+                                avatar.eyebrowColor === 'match' ? 'var(--accent)' : 'var(--border-color)'
+                              }`,
+                            }}
+                          >
+                            Match Hair
+                          </button>
+                          {HAIR_COLORS.map((hc) => (
+                            <button
+                              key={hc.id}
+                              type="button"
+                              title={hc.label}
+                              onClick={() => onUpdateAvatar({ eyebrowColor: hc.id })}
+                              className="h-7 w-7 rounded-full cursor-pointer transition-transform hover:scale-110"
+                              style={{
+                                backgroundColor: hc.hex,
+                                border:
+                                  avatar.eyebrowColor === hc.id
+                                    ? '3px solid var(--text-primary)'
+                                    : '1px solid rgba(0,0,0,0.22)',
+                              }}
+                            />
+                          ))}
+                          <label
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer"
+                            style={{
+                              backgroundColor: 'var(--bg-muted)',
+                              color: 'var(--text-primary)',
+                              border: avatar.eyebrowColor.startsWith('#')
+                                ? '2px solid var(--text-primary)'
+                                : '1px solid var(--border-color)',
+                            }}
+                          >
+                            <input
+                              type="color"
+                              value={currentEyebrowHex}
+                              onChange={(e) => onUpdateAvatar({ eyebrowColor: e.target.value })}
+                              className="h-5 w-5 rounded-full border-0 bg-transparent cursor-pointer p-0"
+                            />
+                            <span>Custom</span>
+                          </label>
                         </div>
                       </div>
 
@@ -854,7 +1085,7 @@ export function AvatarStudioModal({
                         <div className="text-xs font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
                           Clothing Color
                         </div>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           {CLOTHING_COLORS.map((cc) => (
                             <button
                               key={cc.id}
@@ -871,6 +1102,24 @@ export function AvatarStudioModal({
                               }}
                             />
                           ))}
+                          <label
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer"
+                            style={{
+                              backgroundColor: 'var(--bg-muted)',
+                              color: 'var(--text-primary)',
+                              border: avatar.clothingColor.startsWith('#')
+                                ? '2px solid var(--text-primary)'
+                                : '1px solid var(--border-color)',
+                            }}
+                          >
+                            <input
+                              type="color"
+                              value={currentClothHex}
+                              onChange={(e) => onUpdateAvatar({ clothingColor: e.target.value })}
+                              className="h-5 w-5 rounded-full border-0 bg-transparent cursor-pointer p-0"
+                            />
+                            <span>Custom</span>
+                          </label>
                         </div>
                       </div>
 
@@ -906,7 +1155,6 @@ export function AvatarStudioModal({
                   )}
                 </div>
               )}
-            </div>
           </div>
         </div>
 

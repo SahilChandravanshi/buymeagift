@@ -26,28 +26,40 @@ export interface SocialLinks {
 
 export type AvatarMode = 'initials' | 'avatar' | 'photo'
 export type AvatarGender = 'male' | 'female'
+export type AvatarFrameShape = 'circle' | 'square'
 export type FaceShape = 'oval' | 'round' | 'square' | 'heart' | 'diamond' | 'long'
 export type HairStyle =
   | 'shortWavy'
   | 'sidePart'
+  | 'curtains'
+  | 'slickBack'
+  | 'quiff'
   | 'messy'
   | 'curly'
   | 'spiky'
   | 'buzz'
   | 'pompadour'
   | 'fade'
+  | 'mullet'
+  | 'manBun'
   | 'longStraight'
   | 'longWavy'
+  | 'sideSwept'
+  | 'curtainBangs'
   | 'bob'
+  | 'pixie'
   | 'ponytail'
   | 'bun'
+  | 'spaceBuns'
   | 'pigtails'
+  | 'braids'
   | 'afro'
   | 'bald'
 export type EyeStyle = 'normal' | 'happy' | 'wink' | 'wide' | 'relaxed' | 'focused'
 export type EyebrowStyle = 'natural' | 'thick' | 'raised' | 'soft' | 'arched'
 export type MouthStyle = 'smile' | 'grin' | 'neutral' | 'smirk' | 'laugh' | 'open'
-export type FacialHairStyle = 'none' | 'stubble' | 'shortBeard' | 'fullBeard' | 'mustache'
+export type FacialHairStyle = 'none' | 'stubble' | 'goatee' | 'shortBeard' | 'fullBeard'
+export type MustacheStyle = 'none' | 'stubble' | 'classic' | 'handlebar' | 'pencil' | 'chevron' | 'walrus'
 export type GlassesStyle = 'none' | 'round' | 'square' | 'sunglasses' | 'aviator'
 export type HeadwearStyle = 'none' | 'cap' | 'beanie' | 'fedora' | 'beret' | 'bucket'
 export type EarringStyle = 'none' | 'studs' | 'hoops' | 'drops'
@@ -69,14 +81,18 @@ export type ClothingStyle =
 export interface AvatarConfig {
   mode: AvatarMode
   gender: AvatarGender
+  frameShape: AvatarFrameShape
   skinTone: string
   faceShape: FaceShape
   hairStyle: HairStyle
   hairColor: string
   eyeStyle: EyeStyle
   eyebrowStyle: EyebrowStyle
+  eyebrowColor: string
   mouthStyle: MouthStyle
   facialHair: FacialHairStyle
+  mustache: MustacheStyle
+  facialHairColor: string
   glasses: GlassesStyle
   headwear: HeadwearStyle
   headphones: boolean
@@ -108,36 +124,48 @@ export const FACE_SHAPES: { id: FaceShape; label: string }[] = [
 export const HAIR_STYLES: { id: HairStyle; label: string; gender: 'all' | AvatarGender }[] = [
   { id: 'shortWavy', label: 'Short Wavy', gender: 'male' },
   { id: 'sidePart', label: 'Side Part', gender: 'male' },
+  { id: 'curtains', label: 'Middle Part', gender: 'male' },
+  { id: 'slickBack', label: 'Slick Back', gender: 'male' },
+  { id: 'quiff', label: 'Textured Quiff', gender: 'male' },
   { id: 'pompadour', label: 'Pompadour', gender: 'male' },
   { id: 'messy', label: 'Messy', gender: 'all' },
   { id: 'fade', label: 'Classic Fade', gender: 'male' },
+  { id: 'mullet', label: 'Modern Mullet', gender: 'male' },
+  { id: 'manBun', label: 'Man Bun', gender: 'male' },
   { id: 'spiky', label: 'Spiky', gender: 'male' },
   { id: 'buzz', label: 'Buzz Cut', gender: 'male' },
   { id: 'curly', label: 'Curly', gender: 'all' },
   { id: 'longStraight', label: 'Long Straight', gender: 'female' },
   { id: 'longWavy', label: 'Long Wavy', gender: 'female' },
+  { id: 'sideSwept', label: 'Side Swept', gender: 'female' },
+  { id: 'curtainBangs', label: 'Curtain Bangs', gender: 'female' },
   { id: 'bob', label: 'Classic Bob', gender: 'female' },
+  { id: 'pixie', label: 'Pixie Cut', gender: 'female' },
   { id: 'ponytail', label: 'Ponytail', gender: 'female' },
   { id: 'bun', label: 'Top Bun', gender: 'female' },
+  { id: 'spaceBuns', label: 'Space Buns', gender: 'female' },
   { id: 'pigtails', label: 'Twin Pigtails', gender: 'female' },
+  { id: 'braids', label: 'Twin Braids', gender: 'female' },
   { id: 'afro', label: 'Afro', gender: 'all' },
   { id: 'bald', label: 'Bald', gender: 'all' },
 ]
 
 export const HAIR_COLORS: { id: string; label: string; hex: string }[] = [
-  { id: 'black', label: 'Jet Black', hex: '#1e1b18' },
-  { id: 'darkBrown', label: 'Espresso', hex: '#3e2723' },
-  { id: 'brown', label: 'Chestnut', hex: '#6d4c41' },
-  { id: 'warmBrown', label: 'Caramel', hex: '#8d5b3e' },
-  { id: 'auburn', label: 'Auburn', hex: '#9a3412' },
-  { id: 'copper', label: 'Copper Red', hex: '#b45309' },
-  { id: 'blonde', label: 'Honey Blonde', hex: '#d4a359' },
-  { id: 'platinum', label: 'Platinum', hex: '#e5e0d5' },
-  { id: 'silver', label: 'Silver', hex: '#9ca3af' },
-  { id: 'navy', label: 'Midnight Blue', hex: '#1e3a5f' },
-  { id: 'plum', label: 'Plum Tint', hex: '#6b21a8' },
-  { id: 'rose', label: 'Rosewood', hex: '#9d4edd' },
+  { id: 'black', label: 'Black', hex: '#1e1b18' },
+  { id: 'brown', label: 'Brown', hex: '#5c3a21' },
+  { id: 'red', label: 'Red', hex: '#9a3412' },
+  { id: 'white', label: 'White', hex: '#e5e7eb' },
 ]
+
+export function resolveColorHex(
+  value: string | undefined,
+  presets: { id: string; hex: string }[],
+  fallback: string
+): string {
+  if (!value) return fallback
+  if (/^#[0-9a-fA-F]{6}$/.test(value)) return value
+  return presets.find((p) => p.id === value)?.hex ?? fallback
+}
 
 export const EYE_STYLES: { id: EyeStyle; label: string }[] = [
   { id: 'normal', label: 'Normal' },
@@ -168,9 +196,19 @@ export const MOUTH_STYLES: { id: MouthStyle; label: string }[] = [
 export const FACIAL_HAIR_STYLES: { id: FacialHairStyle; label: string }[] = [
   { id: 'none', label: 'Clean' },
   { id: 'stubble', label: 'Stubble' },
-  { id: 'mustache', label: 'Mustache' },
+  { id: 'goatee', label: 'Goatee' },
   { id: 'shortBeard', label: 'Short Beard' },
   { id: 'fullBeard', label: 'Full Beard' },
+]
+
+export const MUSTACHE_STYLES: { id: MustacheStyle; label: string }[] = [
+  { id: 'none', label: 'None' },
+  { id: 'stubble', label: 'Stubble' },
+  { id: 'classic', label: 'Classic' },
+  { id: 'handlebar', label: 'Handlebar' },
+  { id: 'pencil', label: 'Pencil' },
+  { id: 'chevron', label: 'Chevron' },
+  { id: 'walrus', label: 'Full Walrus' },
 ]
 
 export const GLASSES_STYLES: { id: GlassesStyle; label: string }[] = [
@@ -252,14 +290,18 @@ export const AVATAR_BG_COLORS: { id: string; label: string; hex: string }[] = [
 export const DEFAULT_AVATAR: AvatarConfig = {
   mode: 'initials',
   gender: 'male',
+  frameShape: 'circle',
   skinTone: 'wheat',
   faceShape: 'oval',
   hairStyle: 'shortWavy',
   hairColor: 'black',
   eyeStyle: 'normal',
   eyebrowStyle: 'natural',
+  eyebrowColor: 'black',
   mouthStyle: 'smile',
   facialHair: 'none',
+  mustache: 'none',
+  facialHairColor: 'black',
   glasses: 'none',
   headwear: 'none',
   headphones: false,
@@ -615,14 +657,18 @@ export function encodeConfig(config: GiftConfig): string {
       ? {
           m: config.avatar.mode,
           g: config.avatar.gender,
+          fr: config.avatar.frameShape,
           sk: config.avatar.skinTone,
           fs: config.avatar.faceShape,
           hs: config.avatar.hairStyle,
           hc: config.avatar.hairColor,
           ey: config.avatar.eyeStyle,
           eb: config.avatar.eyebrowStyle,
+          ebc: config.avatar.eyebrowColor,
           mo: config.avatar.mouthStyle,
           fh: config.avatar.facialHair,
+          ms: config.avatar.mustache,
+          fhc: config.avatar.facialHairColor,
           gl: config.avatar.glasses,
           hw: config.avatar.headwear,
           hp: config.avatar.headphones ? 1 : 0,
@@ -676,21 +722,25 @@ export function decodeConfig(encoded: string | null): GiftConfig | null {
           ? {
               mode: (['initials', 'avatar', 'photo'].includes(raw.av.m) ? raw.av.m : 'initials') as AvatarMode,
               gender: (raw.av.g === 'female' ? 'female' : 'male') as AvatarGender,
+              frameShape: (raw.av.fr === 'square' ? 'square' : 'circle') as AvatarFrameShape,
               skinTone: SKIN_TONES.some((s) => s.id === raw.av.sk) ? raw.av.sk : DEFAULT_AVATAR.skinTone,
               faceShape: (FACE_SHAPES.some((f) => f.id === raw.av.fs) ? raw.av.fs : DEFAULT_AVATAR.faceShape) as FaceShape,
               hairStyle: (HAIR_STYLES.some((h) => h.id === raw.av.hs) ? raw.av.hs : DEFAULT_AVATAR.hairStyle) as HairStyle,
-              hairColor: HAIR_COLORS.some((c) => c.id === raw.av.hc) ? raw.av.hc : DEFAULT_AVATAR.hairColor,
+              hairColor: typeof raw.av.hc === 'string' && (HAIR_COLORS.some((c) => c.id === raw.av.hc) || /^#[0-9a-fA-F]{6}$/.test(raw.av.hc)) ? raw.av.hc : DEFAULT_AVATAR.hairColor,
               eyeStyle: (EYE_STYLES.some((e) => e.id === raw.av.ey) ? raw.av.ey : DEFAULT_AVATAR.eyeStyle) as EyeStyle,
               eyebrowStyle: (EYEBROW_STYLES.some((e) => e.id === raw.av.eb) ? raw.av.eb : DEFAULT_AVATAR.eyebrowStyle) as EyebrowStyle,
+              eyebrowColor: typeof raw.av.ebc === 'string' && (raw.av.ebc === 'match' || HAIR_COLORS.some((c) => c.id === raw.av.ebc) || /^#[0-9a-fA-F]{6}$/.test(raw.av.ebc)) ? raw.av.ebc : DEFAULT_AVATAR.eyebrowColor,
               mouthStyle: (MOUTH_STYLES.some((m) => m.id === raw.av.mo) ? raw.av.mo : DEFAULT_AVATAR.mouthStyle) as MouthStyle,
               facialHair: (FACIAL_HAIR_STYLES.some((f) => f.id === raw.av.fh) ? raw.av.fh : DEFAULT_AVATAR.facialHair) as FacialHairStyle,
+              mustache: (MUSTACHE_STYLES.some((m) => m.id === raw.av.ms) ? raw.av.ms : raw.av.fh === 'mustache' ? 'classic' : DEFAULT_AVATAR.mustache) as MustacheStyle,
+              facialHairColor: typeof raw.av.fhc === 'string' && (raw.av.fhc === 'match' || HAIR_COLORS.some((c) => c.id === raw.av.fhc) || /^#[0-9a-fA-F]{6}$/.test(raw.av.fhc)) ? raw.av.fhc : DEFAULT_AVATAR.facialHairColor,
               glasses: (GLASSES_STYLES.some((g) => g.id === raw.av.gl) ? raw.av.gl : DEFAULT_AVATAR.glasses) as GlassesStyle,
               headwear: (HEADWEAR_STYLES.some((h) => h.id === raw.av.hw) ? raw.av.hw : 'none') as HeadwearStyle,
               headphones: Boolean(raw.av.hp),
               earrings: (EARRING_STYLES.some((e) => e.id === raw.av.er) ? raw.av.er : 'none') as EarringStyle,
               nosePin: (NOSE_PIN_STYLES.some((n) => n.id === raw.av.np) ? raw.av.np : 'none') as NosePinStyle,
               clothingStyle: (CLOTHING_STYLES.some((c) => c.id === raw.av.cs) ? raw.av.cs : DEFAULT_AVATAR.clothingStyle) as ClothingStyle,
-              clothingColor: CLOTHING_COLORS.some((c) => c.id === raw.av.cc) ? raw.av.cc : DEFAULT_AVATAR.clothingColor,
+              clothingColor: typeof raw.av.cc === 'string' && (CLOTHING_COLORS.some((c) => c.id === raw.av.cc) || /^#[0-9a-fA-F]{6}$/.test(raw.av.cc)) ? raw.av.cc : DEFAULT_AVATAR.clothingColor,
               bgColor: String(raw.av.bg ?? DEFAULT_AVATAR.bgColor),
             }
           : raw.a
@@ -757,7 +807,7 @@ export function buildUpiUri(upiId: string, name: string, amount: number, note?: 
     cu: 'INR',
   })
   if (note && note.trim()) {
-    params.set('tn', note.trim().slice(0, 50))
+    params.set('tn', note.trim().slice(0, 100))
   }
   return `upi://pay?${params.toString()}`
 }

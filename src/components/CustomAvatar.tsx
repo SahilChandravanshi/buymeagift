@@ -1,5 +1,4 @@
-import { useId } from 'react'
-import { AvatarConfig, AVATAR_BG_COLORS, CLOTHING_COLORS, HAIR_COLORS, SKIN_TONES } from '@/lib/config'
+import { AvatarConfig, AVATAR_BG_COLORS, CLOTHING_COLORS, HAIR_COLORS, resolveColorHex, SKIN_TONES } from '@/lib/config'
 
 interface CustomAvatarProps {
   avatar: AvatarConfig
@@ -18,12 +17,19 @@ function darkenHex(hex: string, amount = 22): string {
 }
 
 export function CustomAvatar({ avatar, size = 56, className = '' }: CustomAvatarProps) {
-  const clipId = useId()
   const skin = SKIN_TONES.find((s) => s.id === avatar.skinTone)?.hex ?? '#e2b28d'
   const skinShadow = darkenHex(skin, 20)
-  const hair = HAIR_COLORS.find((h) => h.id === avatar.hairColor)?.hex ?? '#1e1b18'
+  const hair = resolveColorHex(avatar.hairColor, HAIR_COLORS, '#1e1b18')
   const hairHighlight = darkenHex(hair, -20)
-  const cloth = CLOTHING_COLORS.find((c) => c.id === avatar.clothingColor)?.hex ?? '#27272a'
+  const eyebrowColor =
+    avatar.eyebrowColor === 'match'
+      ? hair
+      : resolveColorHex(avatar.eyebrowColor, HAIR_COLORS, '#1e1b18')
+  const facialHairColor =
+    avatar.facialHairColor === 'match'
+      ? hair
+      : resolveColorHex(avatar.facialHairColor, HAIR_COLORS, '#1e1b18')
+  const cloth = resolveColorHex(avatar.clothingColor, CLOTHING_COLORS, '#27272a')
   const clothDark = darkenHex(cloth, 26)
   const clothLight = darkenHex(cloth, -22)
   const bgObj = AVATAR_BG_COLORS.find((b) => b.id === avatar.bgColor)
@@ -58,13 +64,7 @@ export function CustomAvatar({ avatar, size = 56, className = '' }: CustomAvatar
       className={className}
       aria-label="Custom Avatar"
     >
-      <defs>
-        <clipPath id={clipId}>
-          <circle cx="100" cy="100" r="100" />
-        </clipPath>
-      </defs>
-
-      <g clipPath={`url(#${clipId})`}>
+      <g>
         {/* Background */}
         <rect width="200" height="200" fill={bgFill} />
 
@@ -108,6 +108,44 @@ export function CustomAvatar({ avatar, size = 56, className = '' }: CustomAvatar
           </g>
         )}
         {avatar.hairStyle === 'afro' && <circle cx="100" cy="76" r="56" fill={hair} />}
+        {avatar.hairStyle === 'mullet' && (
+          <path d="M58 92 C52 122 50 148 58 164 L142 164 C150 148 148 122 142 92 Z" fill={hair} />
+        )}
+        {avatar.hairStyle === 'manBun' && (
+          <circle cx="100" cy="26" r="15" fill={hair} />
+        )}
+        {avatar.hairStyle === 'sideSwept' && (
+          <path
+            d="M52 82 C48 122 48 164 60 194 L144 194 C156 160 156 118 148 82 C144 44 126 30 100 30 C74 30 56 44 52 82 Z"
+            fill={hair}
+          />
+        )}
+        {avatar.hairStyle === 'curtainBangs' && (
+          <path
+            d="M52 86 C48 122 48 158 58 188 L142 188 C152 158 152 122 148 86 C144 46 126 30 100 30 C74 30 56 46 52 86 Z"
+            fill={hair}
+          />
+        )}
+        {avatar.hairStyle === 'spaceBuns' && (
+          <g fill={hair}>
+            <circle cx="64" cy="36" r="16" />
+            <circle cx="136" cy="36" r="16" />
+          </g>
+        )}
+        {avatar.hairStyle === 'braids' && (
+          <g fill={hair}>
+            <circle cx="58" cy="112" r="9" />
+            <circle cx="56" cy="128" r="8.5" />
+            <circle cx="54" cy="144" r="8" />
+            <circle cx="52" cy="160" r="7" />
+            <circle cx="51" cy="174" r="5.5" />
+            <circle cx="142" cy="112" r="9" />
+            <circle cx="144" cy="128" r="8.5" />
+            <circle cx="146" cy="144" r="8" />
+            <circle cx="148" cy="160" r="7" />
+            <circle cx="149" cy="174" r="5.5" />
+          </g>
+        )}
 
         {/* Headphones Band (behind head/hair if headwear none, over top) */}
         {avatar.headphones && (
@@ -304,27 +342,28 @@ export function CustomAvatar({ avatar, size = 56, className = '' }: CustomAvatar
         {avatar.facialHair === 'stubble' && (
           <path
             d={`M${100 - faceRx + 5} 102 C${100 - faceRx + 7} 130 82 138 100 138 C118 138 ${100 + faceRx - 7} 130 ${100 + faceRx - 5} 102 C${100 + faceRx - 10} 118 114 126 100 126 C86 126 ${100 - faceRx + 10} 118 ${100 - faceRx + 5} 102 Z`}
-            fill={hair}
+            fill={facialHairColor}
             opacity="0.22"
           />
         )}
         {avatar.facialHair === 'shortBeard' && (
           <path
             d={`M${100 - faceRx + 3} 99 C${100 - faceRx + 4} 131 80 140 100 140 C120 140 ${100 + faceRx - 4} 131 ${100 + faceRx - 3} 99 C${100 + faceRx - 10} 114 114 122 100 122 C86 122 ${100 - faceRx + 10} 114 ${100 - faceRx + 3} 99 Z`}
-            fill={hair}
+            fill={facialHairColor}
             opacity="0.92"
           />
         )}
         {avatar.facialHair === 'fullBeard' && (
           <path
             d={`M${100 - faceRx + 1} 96 C${100 - faceRx} 136 78 152 100 152 C122 152 ${100 + faceRx} 136 ${100 + faceRx - 1} 96 C${100 + faceRx - 9} 112 115 119 100 119 C85 119 ${100 - faceRx + 9} 112 ${100 - faceRx + 1} 96 Z`}
-            fill={hair}
+            fill={facialHairColor}
           />
         )}
-        {avatar.facialHair === 'mustache' && (
+        {avatar.facialHair === 'goatee' && (
           <path
-            d="M84 114 Q92 108 100 112 Q108 108 116 114 Q108 117 100 115 Q92 117 84 114 Z"
-            fill={hair}
+            d="M86 124 Q100 120 114 124 C113 136 108 142 100 142 C92 142 87 136 86 124 Z"
+            fill={facialHairColor}
+            opacity="0.94"
           />
         )}
 
@@ -405,32 +444,32 @@ export function CustomAvatar({ avatar, size = 56, className = '' }: CustomAvatar
         <g>
           {avatar.eyebrowStyle === 'natural' && (
             <>
-              <path d="M77 81 Q84 78 91 81" stroke={hair} strokeWidth={isFemale ? '2.4' : '3'} strokeLinecap="round" fill="none" />
-              <path d="M109 81 Q116 78 123 81" stroke={hair} strokeWidth={isFemale ? '2.4' : '3'} strokeLinecap="round" fill="none" />
+              <path d="M77 81 Q84 78 91 81" stroke={eyebrowColor} strokeWidth={isFemale ? '2.4' : '3'} strokeLinecap="round" fill="none" />
+              <path d="M109 81 Q116 78 123 81" stroke={eyebrowColor} strokeWidth={isFemale ? '2.4' : '3'} strokeLinecap="round" fill="none" />
             </>
           )}
           {avatar.eyebrowStyle === 'thick' && (
             <>
-              <path d="M76 81 Q84 78 91 81" stroke={hair} strokeWidth="4.6" strokeLinecap="round" fill="none" />
-              <path d="M109 81 Q116 78 124 81" stroke={hair} strokeWidth="4.6" strokeLinecap="round" fill="none" />
+              <path d="M76 81 Q84 78 91 81" stroke={eyebrowColor} strokeWidth="4.6" strokeLinecap="round" fill="none" />
+              <path d="M109 81 Q116 78 124 81" stroke={eyebrowColor} strokeWidth="4.6" strokeLinecap="round" fill="none" />
             </>
           )}
           {avatar.eyebrowStyle === 'raised' && (
             <>
-              <path d="M77 80 Q84 74 91 79" stroke={hair} strokeWidth="2.6" strokeLinecap="round" fill="none" />
-              <path d="M109 79 Q116 74 123 80" stroke={hair} strokeWidth="2.6" strokeLinecap="round" fill="none" />
+              <path d="M77 80 Q84 74 91 79" stroke={eyebrowColor} strokeWidth="2.6" strokeLinecap="round" fill="none" />
+              <path d="M109 79 Q116 74 123 80" stroke={eyebrowColor} strokeWidth="2.6" strokeLinecap="round" fill="none" />
             </>
           )}
           {avatar.eyebrowStyle === 'soft' && (
             <>
-              <path d="M78 82 Q84 80 90 81" stroke={hair} strokeWidth="2" strokeLinecap="round" fill="none" />
-              <path d="M110 81 Q116 80 122 82" stroke={hair} strokeWidth="2" strokeLinecap="round" fill="none" />
+              <path d="M78 82 Q84 80 90 81" stroke={eyebrowColor} strokeWidth="2" strokeLinecap="round" fill="none" />
+              <path d="M110 81 Q116 80 122 82" stroke={eyebrowColor} strokeWidth="2" strokeLinecap="round" fill="none" />
             </>
           )}
           {avatar.eyebrowStyle === 'arched' && (
             <>
-              <path d="M77 82 Q83 75 91 82" stroke={hair} strokeWidth="2.6" strokeLinecap="round" fill="none" />
-              <path d="M109 82 Q117 75 123 82" stroke={hair} strokeWidth="2.6" strokeLinecap="round" fill="none" />
+              <path d="M77 82 Q83 75 91 82" stroke={eyebrowColor} strokeWidth="2.6" strokeLinecap="round" fill="none" />
+              <path d="M109 82 Q117 75 123 82" stroke={eyebrowColor} strokeWidth="2.6" strokeLinecap="round" fill="none" />
             </>
           )}
         </g>
@@ -502,38 +541,130 @@ export function CustomAvatar({ avatar, size = 56, className = '' }: CustomAvatar
           {avatar.mouthStyle === 'open' && <ellipse cx="100" cy="118" rx="6" ry="5" fill="#7f1d1d" />}
         </g>
 
+        {/* Dedicated Mustache Layer */}
+        <g>
+          {avatar.mustache === 'stubble' && (
+            <path
+              d="M84 114 Q92 109 100 111 Q108 109 116 114 Q108 117 100 115 Q92 117 84 114 Z"
+              fill={facialHairColor}
+              opacity="0.34"
+            />
+          )}
+          {avatar.mustache === 'classic' && (
+            <path
+              d="M83 113 Q92 107 100 111 Q108 107 117 113 Q108 116 100 114 Q92 116 83 113 Z"
+              fill={facialHairColor}
+            />
+          )}
+          {avatar.mustache === 'handlebar' && (
+            <path
+              d="M74 110 C75 117 84 117 91 114 Q100 111 109 114 C116 117 125 117 126 110 C123 114 116 113 111 109 Q100 107 89 109 C84 113 77 114 74 110 Z"
+              fill={facialHairColor}
+            />
+          )}
+          {avatar.mustache === 'pencil' && (
+            <path
+              d="M85 112 Q93 109 100 111 Q107 109 115 112"
+              stroke={facialHairColor}
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              fill="none"
+            />
+          )}
+          {avatar.mustache === 'chevron' && (
+            <path
+              d="M81 115 L86 108 Q100 106 114 108 L119 115 Q109 113 100 113 Q91 113 81 115 Z"
+              fill={facialHairColor}
+            />
+          )}
+          {avatar.mustache === 'walrus' && (
+            <path
+              d="M79 116 C80 107 90 105 100 107 C110 105 120 107 121 116 C115 119 107 118 100 116 C93 118 85 119 79 116 Z"
+              fill={facialHairColor}
+            />
+          )}
+        </g>
+
         {/* Front Hair Layer */}
         <g>
+          {/* Short Wavy: textured layered waves across forehead */}
           {avatar.hairStyle === 'shortWavy' && (
             <path
-              d="M61 86 C58 58 72 38 100 38 C128 38 142 58 139 86 C134 72 126 62 114 60 C102 64 88 64 76 58 C68 64 64 74 61 86 Z"
+              d="M60 88 C58 58 72 38 100 38 C128 38 142 58 140 88 C134 74 128 65 118 64 C110 70 100 60 92 66 C82 70 74 62 68 68 C64 74 62 80 60 88 Z"
               fill={hair}
             />
           )}
+
+          {/* Side Part: distinct left part with swept volume to the right */}
           {avatar.hairStyle === 'sidePart' && (
+            <g>
+              <path
+                d="M60 88 C58 54 74 36 104 35 C132 34 143 54 140 88 C135 72 126 60 110 58 C94 56 80 62 72 54 C67 62 63 74 60 88 Z"
+                fill={hair}
+              />
+              <path d="M74 44 L78 58" stroke={skin} strokeWidth="2.5" strokeLinecap="round" opacity="0.8" />
+            </g>
+          )}
+
+          {/* Middle Part (Curtains): symmetrical center part with two sweeping curtains */}
+          {avatar.hairStyle === 'curtains' && (
+            <g>
+              <path
+                d="M58 92 C56 54 72 36 100 38 C128 36 144 54 142 92 C136 78 128 66 116 62 C108 60 102 68 100 78 C98 68 92 60 84 62 C72 66 64 78 58 92 Z"
+                fill={hair}
+              />
+              <path d="M100 38 L100 62" stroke={skin} strokeWidth="2.6" strokeLinecap="round" opacity="0.85" />
+            </g>
+          )}
+
+          {/* Slick Back: clean swept-back hairline with subtle comb lines */}
+          {avatar.hairStyle === 'slickBack' && (
+            <g>
+              <path
+                d="M61 82 C59 48 74 32 100 32 C126 32 141 48 139 82 C134 62 122 50 100 48 C78 50 66 62 61 82 Z"
+                fill={hair}
+              />
+              <path d="M78 44 Q100 38 122 44" stroke={hairHighlight} strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.45" />
+              <path d="M84 38 Q100 33 116 38" stroke={hairHighlight} strokeWidth="1.8" strokeLinecap="round" fill="none" opacity="0.35" />
+            </g>
+          )}
+
+          {/* Textured Quiff: tall swept-up front wave */}
+          {avatar.hairStyle === 'quiff' && (
             <path
-              d="M60 88 C58 54 74 36 102 36 C130 36 142 56 140 86 C135 72 128 60 116 58 C100 56 84 64 70 68 C65 74 62 82 60 88 Z"
+              d="M61 84 C58 56 68 38 86 30 C104 22 128 28 138 46 C142 58 141 72 139 84 C133 66 122 54 102 54 C84 54 70 64 61 84 Z"
               fill={hair}
             />
           )}
+
+          {/* Pompadour: classic high rounded volume on top with neat sides */}
           {avatar.hairStyle === 'pompadour' && (
-            <path
-              d="M61 84 C58 54 70 30 102 28 C132 26 144 48 139 84 C134 68 122 56 100 56 C78 56 66 68 61 84 Z"
-              fill={hair}
-            />
+            <g>
+              <path
+                d="M62 82 C60 52 70 24 100 22 C130 20 142 44 138 82 C134 64 122 52 100 52 C78 52 66 64 62 82 Z"
+                fill={hair}
+              />
+              <path d="M76 34 Q100 26 124 36" stroke={hairHighlight} strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.38" />
+            </g>
           )}
+
+          {/* Classic Fade: tight short sides, fuller top */}
           {avatar.hairStyle === 'fade' && (
             <path
-              d="M64 76 C64 50 78 40 100 40 C122 40 136 50 136 76 C130 62 118 56 100 56 C82 56 70 62 64 76 Z"
+              d="M65 72 C64 46 78 36 100 36 C122 36 136 46 135 72 C128 58 116 52 100 52 C84 52 72 58 65 72 Z"
               fill={hair}
             />
           )}
+
+          {/* Messy: jagged playful fringe */}
           {avatar.hairStyle === 'messy' && (
             <path
-              d="M59 86 C56 54 72 34 100 35 C128 34 144 54 141 86 C136 74 130 62 122 59 L115 67 L106 57 L96 68 L88 57 L78 66 C70 64 64 74 59 86 Z"
+              d="M59 86 C56 54 72 34 100 35 C128 34 144 54 141 86 C136 74 130 62 122 59 L115 68 L106 57 L96 69 L88 57 L78 67 C70 64 64 74 59 86 Z"
               fill={hair}
             />
           )}
+
+          {/* Curly: rounded curly puffs */}
           {avatar.hairStyle === 'curly' && (
             <g fill={hair}>
               <circle cx="72" cy="56" r="14" />
@@ -544,19 +675,41 @@ export function CustomAvatar({ avatar, size = 56, className = '' }: CustomAvatar
               <circle cx="136" cy="70" r="11" />
             </g>
           )}
+
+          {/* Buzz Cut: ultra-close cropped hairline */}
           {avatar.hairStyle === 'buzz' && (
             <path
-              d="M63 82 C64 56 78 44 100 44 C122 44 136 56 137 82 C133 66 120 56 100 56 C80 56 67 66 63 82 Z"
+              d="M63 80 C64 56 78 44 100 44 C122 44 136 56 137 80 C133 65 120 56 100 56 C80 56 67 65 63 80 Z"
               fill={hair}
-              opacity="0.92"
+              opacity="0.9"
             />
           )}
+
+          {/* Spiky: sharp upward spikes */}
           {avatar.hairStyle === 'spiky' && (
             <path
-              d="M61 84 L58 62 L70 54 L68 38 L85 46 L98 28 L110 44 L126 34 L126 52 L141 60 L139 84 C132 68 120 58 100 58 C80 58 68 68 61 84 Z"
+              d="M61 84 L58 62 L70 54 L68 38 L85 46 L98 26 L110 44 L126 34 L126 52 L141 60 L139 84 C132 68 120 58 100 58 C80 58 68 68 61 84 Z"
               fill={hair}
             />
           )}
+
+          {/* Mullet: short textured top/front paired with back mullet layer */}
+          {avatar.hairStyle === 'mullet' && (
+            <path
+              d="M60 84 C60 52 76 38 100 38 C124 38 140 52 140 84 C133 66 120 58 100 60 C80 58 67 66 60 84 Z"
+              fill={hair}
+            />
+          )}
+
+          {/* Man Bun: pulled-back hairline paired with top knot */}
+          {avatar.hairStyle === 'manBun' && (
+            <path
+              d="M62 82 C62 52 76 40 100 40 C124 40 138 52 138 82 C132 64 118 54 100 54 C82 54 68 64 62 82 Z"
+              fill={hair}
+            />
+          )}
+
+          {/* Female: Long Straight, Long Wavy, Bob, Ponytail, Pigtails */}
           {(avatar.hairStyle === 'longStraight' ||
             avatar.hairStyle === 'longWavy' ||
             avatar.hairStyle === 'bob' ||
@@ -567,12 +720,42 @@ export function CustomAvatar({ avatar, size = 56, className = '' }: CustomAvatar
               fill={hair}
             />
           )}
-          {avatar.hairStyle === 'bun' && (
+
+          {/* Side Swept: diagonal sweeping bangs */}
+          {avatar.hairStyle === 'sideSwept' && (
             <path
-              d="M61 84 C62 54 76 42 100 42 C124 42 138 54 139 84 C132 68 118 58 100 58 C82 58 68 68 61 84 Z"
+              d="M58 90 C58 52 76 36 102 36 C128 36 142 54 142 90 C134 72 122 58 96 66 C78 72 66 78 58 90 Z"
               fill={hair}
             />
           )}
+
+          {/* Curtain Bangs: soft parted fringe framing both temples */}
+          {avatar.hairStyle === 'curtainBangs' && (
+            <path
+              d="M57 92 C57 52 74 36 100 38 C126 36 143 52 143 92 C136 78 124 64 105 62 L100 78 L95 62 C76 64 64 78 57 92 Z"
+              fill={hair}
+            />
+          )}
+
+          {/* Pixie Cut: chic short layered cut */}
+          {avatar.hairStyle === 'pixie' && (
+            <path
+              d="M60 84 C60 52 76 36 100 36 C124 36 140 52 140 84 C134 68 122 58 106 60 C86 58 68 68 60 84 Z"
+              fill={hair}
+            />
+          )}
+
+          {/* Bun, Space Buns, Braids */}
+          {(avatar.hairStyle === 'bun' ||
+            avatar.hairStyle === 'spaceBuns' ||
+            avatar.hairStyle === 'braids') && (
+            <path
+              d="M60 86 C60 54 76 40 100 40 C124 40 140 54 140 86 C132 68 118 58 100 58 C82 58 68 68 60 86 Z"
+              fill={hair}
+            />
+          )}
+
+          {/* Afro highlight */}
           {avatar.hairStyle === 'afro' && (
             <path
               d="M62 76 Q80 56 100 58 Q120 56 138 76 Q126 52 100 48 Q74 52 62 76 Z"
