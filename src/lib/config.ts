@@ -5,6 +5,9 @@ export type ThemeId =
 
 export const MIN_TIERS = 3
 export const MAX_TIERS = 6
+export const MAX_SHOWCASE_ITEMS = 5
+export const MAX_SHOWCASE_DESC_WORDS = 100
+export const MAX_SHOWCASE_DESC_CHARS = 700
 export const MIN_RADIUS = 0
 export const MAX_RADIUS = 28
 export const DEFAULT_RADIUS = 16
@@ -23,6 +26,30 @@ export interface SocialLinks {
   youtube?: string
   website?: string
 }
+
+export type PageLayout = 'card' | 'creator'
+
+export interface ShowcaseItem {
+  icon: string
+  title: string
+  description: string
+  url: string
+}
+
+export const SAMPLE_SHOWCASE_ITEMS: ShowcaseItem[] = [
+  {
+    icon: '',
+    title: 'My Main Project',
+    description: 'An open-source tool I built to save time and make everyday workflows faster.',
+    url: 'https://github.com',
+  },
+  {
+    icon: '',
+    title: 'Weekly Newsletter',
+    description: 'Practical guides, deep dives, and lessons learned from building on the web.',
+    url: 'https://example.com',
+  },
+]
 
 export type AvatarMode = 'initials' | 'avatar' | 'photo'
 export type AvatarGender = 'male' | 'female'
@@ -324,6 +351,10 @@ export interface GiftConfig {
   thankYouMessage: string
   tiers: GiftTier[]
   socials: SocialLinks
+  layout: PageLayout
+  about: string
+  showcaseHeading: string
+  showcase: ShowcaseItem[]
 }
 
 export interface StarterPack {
@@ -645,6 +676,10 @@ export const DEFAULT_CONFIG: GiftConfig = {
   thankYouMessage: 'Thank you so much for your support! It genuinely keeps me going.',
   tiers: STARTER_PACKS[0].tiers,
   socials: {},
+  layout: 'card',
+  about: '',
+  showcaseHeading: 'Things I Make',
+  showcase: [],
 }
 
 export function encodeConfig(config: GiftConfig): string {
@@ -692,6 +727,21 @@ export function encodeConfig(config: GiftConfig): string {
     s: Object.fromEntries(
       Object.entries(config.socials).filter(([, v]) => Boolean(v && v.trim()))
     ),
+    ly: config.layout === 'creator' ? 'c' : undefined,
+    ab: config.layout === 'creator' && config.about.trim() ? config.about.trim().slice(0, 320) : undefined,
+    sh:
+      config.layout === 'creator' && config.showcaseHeading.trim()
+        ? config.showcaseHeading.trim().slice(0, 40)
+        : undefined,
+    sc:
+      config.layout === 'creator' && config.showcase.length > 0
+        ? config.showcase.slice(0, MAX_SHOWCASE_ITEMS).map((item) => ({
+            i: item.icon.trim().slice(0, 300) || undefined,
+            t: item.title.trim().slice(0, 60) || 'Project',
+            d: item.description.trim().slice(0, MAX_SHOWCASE_DESC_CHARS),
+            u: item.url.trim().slice(0, 200) || undefined,
+          }))
+        : undefined,
   }
   return LZString.compressToEncodedURIComponent(JSON.stringify(compact))
 }
@@ -703,7 +753,7 @@ export function decodeConfig(encoded: string | null): GiftConfig | null {
     if (!json) return null
     const raw = JSON.parse(json)
 
-    if (raw.n && raw.u) {
+    if (raw && typeof raw === 'object' && ('n' in raw || 'u' in raw || 't' in raw || 'th' in raw)) {
       const tiers: GiftTier[] = Array.isArray(raw.t)
         ? raw.t.slice(0, MAX_TIERS).map((item: { i?: string; n?: string; d?: string; a?: number }) => ({
             icon: String(item.i ?? '🎁').slice(0, 4),
@@ -714,9 +764,9 @@ export function decodeConfig(encoded: string | null): GiftConfig | null {
         : DEFAULT_CONFIG.tiers
 
       return {
-        name: String(raw.n).slice(0, 60),
+        name: String(raw.n ?? '').slice(0, 60),
         bio: String(raw.b ?? '').slice(0, 200),
-        upiId: String(raw.u).trim(),
+        upiId: String(raw.u ?? '').trim(),
         avatarUrl: String(raw.a ?? ''),
         avatar: raw.av && typeof raw.av === 'object'
           ? {
@@ -752,6 +802,19 @@ export function decodeConfig(encoded: string | null): GiftConfig | null {
         thankYouMessage: String(raw.ty ?? DEFAULT_CONFIG.thankYouMessage).slice(0, 160),
         tiers: tiers.length >= MIN_TIERS ? tiers : DEFAULT_CONFIG.tiers,
         socials: raw.s && typeof raw.s === 'object' ? raw.s : {},
+        layout: raw.ly === 'c' ? 'creator' : 'card',
+        about: String(raw.ab ?? '').slice(0, 320),
+        showcaseHeading: String(raw.sh ?? 'Things I Make').slice(0, 40),
+        showcase: Array.isArray(raw.sc)
+          ? raw.sc
+              .slice(0, MAX_SHOWCASE_ITEMS)
+              .map((item: { i?: string; t?: string; d?: string; u?: string }) => ({
+                icon: String(item.i ?? '').slice(0, 300),
+                title: String(item.t ?? 'Project').slice(0, 60),
+                description: String(item.d ?? '').slice(0, MAX_SHOWCASE_DESC_CHARS),
+                url: String(item.u ?? '').slice(0, 200),
+              }))
+          : [],
       }
     }
 

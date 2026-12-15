@@ -5,6 +5,7 @@ import {
   Copy,
   FolderInput,
   Image as ImageIcon,
+  LayoutGrid,
   IndianRupee,
   Link2,
   MessageSquareHeart,
@@ -18,6 +19,7 @@ import {
 import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
 import { GiftCard } from '@/components/GiftCard'
+import { CreatorProfilePane } from '@/components/CreatorProfilePane'
 import { CustomAvatar } from '@/components/CustomAvatar'
 import { AvatarStudioModal } from '@/components/AvatarStudioModal'
 import {
@@ -34,8 +36,14 @@ import {
   DEFAULT_RADIUS,
   EMOJI_CATEGORIES,
   MAX_RADIUS,
+  MAX_SHOWCASE_DESC_CHARS,
+  MAX_SHOWCASE_DESC_WORDS,
+  MAX_SHOWCASE_ITEMS,
   MAX_TIERS,
   MIN_RADIUS,
+  PageLayout,
+  SAMPLE_SHOWCASE_ITEMS,
+  ShowcaseItem,
   MIN_TIERS,
   SocialLinks,
   STARTER_PACKS,
@@ -57,6 +65,10 @@ export function BuilderPage() {
     thankYouMessage: DEFAULT_CONFIG.thankYouMessage,
     tiers: DEFAULT_CONFIG.tiers,
     socials: DEFAULT_CONFIG.socials,
+    layout: DEFAULT_CONFIG.layout,
+    about: DEFAULT_CONFIG.about,
+    showcaseHeading: DEFAULT_CONFIG.showcaseHeading,
+    showcase: DEFAULT_CONFIG.showcase,
   })
 
   const [activePackId, setActivePackId] = useState<string>('gifts')
@@ -64,7 +76,8 @@ export function BuilderPage() {
   const [openIconPickerIdx, setOpenIconPickerIdx] = useState<number | null>(null)
   const [emojiSearch, setEmojiSearch] = useState('')
   const [activeTab, setActiveTab] = useState<'link' | 'embed' | 'floating'>('link')
-  const [copiedKey, setCopiedKey] = useState<'link' | 'embed' | 'floating' | null>(null)
+  const [previewPane, setPreviewPane] = useState<'card' | 'left'>('card')
+  const [copiedKey, setCopiedKey] = useState<'link' | 'compact-link' | 'creator-link' | 'embed' | 'floating' | null>(null)
 
   const [showLoader, setShowLoader] = useState(false)
   const [loadInput, setLoadInput] = useState('')
@@ -84,10 +97,18 @@ export function BuilderPage() {
     return ALL_EMOJIS.filter((item) => item.n.includes(q) || item.e === q)
   }, [emojiSearch])
 
-  const encoded = useMemo(() => encodeConfig(fullConfig), [fullConfig])
+  const compactEncoded = useMemo(
+    () => encodeConfig({ ...fullConfig, layout: 'card' }),
+    [fullConfig]
+  )
+  const creatorEncoded = useMemo(
+    () => encodeConfig({ ...fullConfig, layout: 'creator' }),
+    [fullConfig]
+  )
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
-  const shareUrl = `${origin}/p?d=${encoded}`
-  const embedUrl = `${origin}/embed?d=${encoded}`
+  const compactShareUrl = `${origin}/p?d=${compactEncoded}`
+  const creatorShareUrl = `${origin}/p?d=${creatorEncoded}`
+  const embedUrl = `${origin}/embed?d=${compactEncoded}`
 
   const iframeSnippet = `<iframe src="${embedUrl}" width="460" height="720" style="border:none; border-radius:${config.borderRadius}px; max-width:100%;" loading="lazy"></iframe>`
 
@@ -164,6 +185,48 @@ export function BuilderPage() {
     }))
   }
 
+  const countWords = (text: string): number => {
+    const trimmed = text.trim()
+    return trimmed ? trimmed.split(/\s+/).length : 0
+  }
+
+  const addShowcaseItem = () => {
+    if (config.showcase.length >= MAX_SHOWCASE_ITEMS) return
+    setConfig((prev) => ({
+      ...prev,
+      showcase: [
+        ...prev.showcase,
+        { icon: '', title: '', description: '', url: '' },
+      ],
+    }))
+  }
+
+  const updateShowcaseItem = (index: number, patch: Partial<ShowcaseItem>) => {
+    setConfig((prev) => {
+      const next = [...prev.showcase]
+      next[index] = { ...next[index], ...patch }
+      return { ...prev, showcase: next }
+    })
+  }
+
+  const removeShowcaseItem = (index: number) => {
+    setConfig((prev) => ({
+      ...prev,
+      showcase: prev.showcase.filter((_, i) => i !== index),
+    }))
+  }
+
+  const loadSampleShowcase = () => {
+    setConfig((prev) => ({
+      ...prev,
+      about:
+        prev.about ||
+        'I build open-source tools and share practical guides. If something here helped you, a gift is a lovely way to say thanks.',
+      showcaseHeading: prev.showcaseHeading || 'Things I Make',
+      showcase: SAMPLE_SHOWCASE_ITEMS.map((item) => ({ ...item })),
+    }))
+  }
+
   const handleLoadExisting = () => {
     const raw = extractEncodedFromInput(loadInput)
     const parsed = decodeConfig(raw)
@@ -182,6 +245,10 @@ export function BuilderPage() {
       thankYouMessage: parsed.thankYouMessage,
       tiers: parsed.tiers,
       socials: parsed.socials,
+      layout: parsed.layout ?? 'card',
+      about: parsed.about ?? '',
+      showcaseHeading: parsed.showcaseHeading ?? 'Things I Make',
+      showcase: parsed.showcase ?? [],
     })
     setTheme(parsed.theme)
     setActivePackId('')
@@ -193,7 +260,7 @@ export function BuilderPage() {
     }, 900)
   }
 
-  const copyText = async (text: string, key: 'link' | 'embed' | 'floating') => {
+  const copyText = async (text: string, key: 'link' | 'compact-link' | 'creator-link' | 'embed' | 'floating') => {
     await navigator.clipboard.writeText(text)
     setCopiedKey(key)
     setTimeout(() => setCopiedKey(null), 2000)
@@ -206,7 +273,7 @@ export function BuilderPage() {
       className="min-h-screen flex flex-col transition-colors duration-200"
       style={{ backgroundColor: 'var(--bg-page)', color: 'var(--text-primary)' }}
     >
-      <Navbar previewUrl={shareUrl} />
+      <Navbar compactPreviewUrl={compactShareUrl} creatorPreviewUrl={creatorShareUrl} />
 
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {/* Compact Header + Edit Existing Link Toggle */}
@@ -293,9 +360,46 @@ export function BuilderPage() {
                 boxShadow: 'var(--shadow-card)',
               }}
             >
-              <div className="flex items-center gap-1.5">
-                <UserCircle2 className="w-4 h-4 opacity-75" />
-                <h2 className="text-sm font-semibold">Profile &amp; Getting Paid</h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <UserCircle2 className="w-4 h-4 opacity-75" />
+                  <h2 className="text-sm font-semibold">Profile &amp; Getting Paid</h2>
+                </div>
+
+                {/* Page Layout Toggle */}
+                <div
+                  className="inline-flex items-center p-0.5 rounded-lg"
+                  style={{
+                    backgroundColor: 'var(--bg-muted)',
+                    border: '1px solid var(--border-color)',
+                  }}
+                >
+                  {(
+                    [
+                      { id: 'card', label: 'Compact Card' },
+                      { id: 'creator', label: 'Creator Page (2-Col)' },
+                    ] as { id: PageLayout; label: string }[]
+                  ).map((opt) => {
+                    const active = config.layout === opt.id
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setConfig((prev) => ({ ...prev, layout: opt.id }))
+                          if (opt.id === 'card') setPreviewPane('card')
+                        }}
+                        className="px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer"
+                        style={{
+                          backgroundColor: active ? 'var(--accent)' : 'transparent',
+                          color: active ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                        }}
+                      >
+                        {opt.label}
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -579,6 +683,206 @@ export function BuilderPage() {
                 </div>
               </div>
             </section>
+
+            {/* Optional Section: Creator Page Left Column (About & Things I Make) */}
+            {config.layout === 'creator' && (
+              <section
+                className="p-5 sm:p-6 rounded-2xl space-y-4"
+                style={{
+                  backgroundColor: 'var(--bg-card)',
+                  border: '1px solid var(--border-color)',
+                  boxShadow: 'var(--shadow-card)',
+                }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-sm font-semibold flex items-center gap-1.5">
+                      <LayoutGrid className="w-4 h-4 opacity-75" />
+                      Creator Page Showcase (Left Column)
+                    </h2>
+                    <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                      Shown on the left side of your public page. Embedded widgets stay compact.
+                    </p>
+                  </div>
+                  {config.showcase.length === 0 && (
+                    <button
+                      type="button"
+                      onClick={loadSampleShowcase}
+                      className="px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer transition-opacity hover:opacity-85"
+                      style={{
+                        backgroundColor: 'var(--bg-muted)',
+                        color: 'var(--text-primary)',
+                        border: '1px solid var(--border-color)',
+                      }}
+                    >
+                      Load Sample
+                    </button>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1 opacity-80">
+                    About / Intro Paragraph <span className="normal-case font-normal opacity-60">(optional)</span>
+                  </label>
+                  <textarea
+                    rows={2}
+                    maxLength={320}
+                    value={config.about}
+                    onChange={(e) => setConfig({ ...config, about: e.target.value })}
+                    placeholder="Share what you build, write, or create..."
+                    className="w-full px-2.5 py-1.5 rounded-lg text-xs outline-none resize-none"
+                    style={{
+                      backgroundColor: 'var(--bg-input)',
+                      border: '1px solid var(--border-color)',
+                      color: 'var(--text-primary)',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1 opacity-80">
+                    Showcase Section Heading
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={40}
+                    value={config.showcaseHeading}
+                    onChange={(e) => setConfig({ ...config, showcaseHeading: e.target.value })}
+                    placeholder="Things I Make"
+                    className="w-full sm:w-64 px-2.5 py-1.5 rounded-lg text-xs outline-none"
+                    style={{
+                      backgroundColor: 'var(--bg-input)',
+                      border: '1px solid var(--border-color)',
+                      color: 'var(--text-primary)',
+                    }}
+                  />
+                </div>
+
+                <div className="space-y-2.5">
+                  {config.showcase.map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="p-3 rounded-xl space-y-2"
+                      style={{
+                        backgroundColor: 'var(--bg-muted)',
+                        border: '1px solid var(--border-color)',
+                      }}
+                    >
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          maxLength={60}
+                          value={item.title}
+                          onChange={(e) => updateShowcaseItem(idx, { title: e.target.value })}
+                          placeholder="Project or link title"
+                          className="flex-1 min-w-0 px-2.5 py-1.5 rounded-md text-xs font-medium outline-none"
+                          style={{
+                            backgroundColor: 'var(--bg-card)',
+                            border: '1px solid var(--border-color)',
+                            color: 'var(--text-primary)',
+                          }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeShowcaseItem(idx)}
+                          title="Remove item"
+                          className="p-1.5 rounded-md opacity-65 hover:opacity-100 cursor-pointer shrink-0"
+                          style={{ color: 'var(--text-primary)' }}
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      <div className="space-y-1">
+                        <textarea
+                          rows={Math.max(3, Math.ceil((item.description.length || 1) / 52))}
+                          maxLength={MAX_SHOWCASE_DESC_CHARS}
+                          value={item.description}
+                          onChange={(e) => {
+                            const next = e.target.value
+                            if (countWords(next) <= MAX_SHOWCASE_DESC_WORDS) {
+                              updateShowcaseItem(idx, { description: next })
+                            }
+                          }}
+                          onInput={(e) => {
+                            const el = e.currentTarget
+                            el.style.height = 'auto'
+                            el.style.height = `${el.scrollHeight}px`
+                          }}
+                          placeholder="Describe what this project or link is about..."
+                          className="w-full px-2.5 py-2 rounded-md text-xs leading-relaxed outline-none resize-none overflow-hidden"
+                          style={{
+                            backgroundColor: 'var(--bg-card)',
+                            border: '1px solid var(--border-color)',
+                            color: 'var(--text-primary)',
+                          }}
+                        />
+                        <div className="flex justify-end">
+                          <span
+                            className="text-[10px] font-mono"
+                            style={{
+                              color:
+                                countWords(item.description) >= MAX_SHOWCASE_DESC_WORDS
+                                  ? '#ef4444'
+                                  : 'var(--text-secondary)',
+                            }}
+                          >
+                            {countWords(item.description)}/{MAX_SHOWCASE_DESC_WORDS} words
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input
+                          type="url"
+                          maxLength={200}
+                          value={item.url}
+                          onChange={(e) => updateShowcaseItem(idx, { url: e.target.value })}
+                          placeholder="Project URL (optional)"
+                          className="w-full px-2.5 py-1.5 rounded-md text-xs font-mono outline-none"
+                          style={{
+                            backgroundColor: 'var(--bg-card)',
+                            border: '1px solid var(--border-color)',
+                            color: 'var(--text-primary)',
+                          }}
+                        />
+                        <input
+                          type="url"
+                          maxLength={300}
+                          value={item.icon}
+                          onChange={(e) => updateShowcaseItem(idx, { icon: e.target.value })}
+                          placeholder="Photo URL link (optional)"
+                          title="Paste a public image link (e.g. GitHub, ImgBB, Postimages)"
+                          className="w-full px-2.5 py-1.5 rounded-md text-xs font-mono outline-none"
+                          style={{
+                            backgroundColor: 'var(--bg-card)',
+                            border: '1px solid var(--border-color)',
+                            color: 'var(--text-primary)',
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+
+                  <button
+                    type="button"
+                    onClick={addShowcaseItem}
+                    disabled={config.showcase.length >= MAX_SHOWCASE_ITEMS}
+                    className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-medium transition-opacity cursor-pointer hover:opacity-90 disabled:opacity-35 disabled:cursor-not-allowed"
+                    style={{
+                      backgroundColor: 'var(--bg-input)',
+                      color: 'var(--text-primary)',
+                      border: '1.5px dashed var(--border-color)',
+                    }}
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    {config.showcase.length < MAX_SHOWCASE_ITEMS
+                      ? `Add Project / Link (${config.showcase.length}/${MAX_SHOWCASE_ITEMS})`
+                      : `Maximum ${MAX_SHOWCASE_ITEMS} Items Reached`}
+                  </button>
+                </div>
+              </section>
+            )}
 
             {/* Section 2: The Gift Ladder + 11 Starter Packs */}
             <section
@@ -1070,34 +1374,77 @@ export function BuilderPage() {
               </div>
 
               {activeTab === 'link' && (
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    type="text"
-                    readOnly
-                    value={shareUrl}
-                    className="flex-1 px-3 py-1.5 rounded-lg text-xs font-mono truncate outline-none"
-                    style={{
-                      backgroundColor: 'var(--bg-muted)',
-                      border: '1px solid var(--border-color)',
-                      color: 'var(--text-secondary)',
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => copyText(shareUrl, 'link')}
-                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer shrink-0"
-                    style={{
-                      backgroundColor: 'var(--accent)',
-                      color: 'var(--accent-fg)',
-                    }}
-                  >
-                    {copiedKey === 'link' ? (
-                      <Check className="w-3.5 h-3.5" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5" />
-                    )}
-                    {copiedKey === 'link' ? 'Copied' : 'Copy Link'}
-                  </button>
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1 opacity-80">
+                      Compact Card Page Link
+                    </label>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="text"
+                        readOnly
+                        value={compactShareUrl}
+                        className="flex-1 px-3 py-1.5 rounded-lg text-xs font-mono truncate outline-none"
+                        style={{
+                          backgroundColor: 'var(--bg-muted)',
+                          border: '1px solid var(--border-color)',
+                          color: 'var(--text-secondary)',
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => copyText(compactShareUrl, 'compact-link')}
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer shrink-0"
+                        style={{
+                          backgroundColor: 'var(--bg-muted)',
+                          color: 'var(--text-primary)',
+                          border: '1px solid var(--border-color)',
+                        }}
+                      >
+                        {copiedKey === 'compact-link' ? (
+                          <Check className="w-3.5 h-3.5" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                        {copiedKey === 'compact-link' ? 'Copied' : 'Copy Compact'}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1 opacity-80">
+                      Creator Page (2-Column) Link
+                    </label>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="text"
+                        readOnly
+                        value={creatorShareUrl}
+                        className="flex-1 px-3 py-1.5 rounded-lg text-xs font-mono truncate outline-none"
+                        style={{
+                          backgroundColor: 'var(--bg-muted)',
+                          border: '1px solid var(--border-color)',
+                          color: 'var(--text-secondary)',
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => copyText(creatorShareUrl, 'creator-link')}
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer shrink-0"
+                        style={{
+                          backgroundColor: 'var(--accent)',
+                          color: 'var(--accent-fg)',
+                        }}
+                      >
+                        {copiedKey === 'creator-link' ? (
+                          <Check className="w-3.5 h-3.5" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                        {copiedKey === 'creator-link' ? 'Copied' : 'Copy Creator'}
+                      </button>
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -1173,18 +1520,69 @@ export function BuilderPage() {
 
           {/* Right: Sticky Balanced Live Preview */}
           <div className="lg:col-span-5 lg:sticky lg:top-20 w-full max-w-[460px] mx-auto lg:ml-auto lg:mr-0">
-            <div className="flex items-center justify-between mb-1.5 px-1">
+            <div className="flex items-center justify-between gap-2 mb-2 px-1">
               <span
                 className="text-[11px] font-semibold uppercase tracking-wider"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 Live Preview
               </span>
-              <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                Theme: {activeThemeName}
-              </span>
+              {config.layout === 'creator' ? (
+                <div
+                  className="inline-flex items-center p-0.5 rounded-md"
+                  style={{
+                    backgroundColor: 'var(--bg-muted)',
+                    border: '1px solid var(--border-color)',
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setPreviewPane('card')}
+                    className="px-2 py-0.5 rounded text-[10px] font-semibold cursor-pointer"
+                    style={{
+                      backgroundColor: previewPane === 'card' ? 'var(--accent)' : 'transparent',
+                      color: previewPane === 'card' ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                    }}
+                  >
+                    Payment Card
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewPane('left')}
+                    className="px-2 py-0.5 rounded text-[10px] font-semibold cursor-pointer"
+                    style={{
+                      backgroundColor: previewPane === 'left' ? 'var(--accent)' : 'transparent',
+                      color: previewPane === 'left' ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                    }}
+                  >
+                    Left Column
+                  </button>
+                </div>
+              ) : (
+                <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                  Theme: {activeThemeName}
+                </span>
+              )}
             </div>
-            <GiftCard config={fullConfig} compact fullWidth />
+
+            {config.layout === 'creator' && previewPane === 'left' ? (
+              <div
+                className="p-5 rounded-2xl"
+                style={{
+                  backgroundColor: 'var(--bg-page)',
+                  border: '1px solid var(--border-color)',
+                }}
+              >
+                <CreatorProfilePane config={fullConfig} />
+              </div>
+            ) : (
+              <GiftCard
+                config={fullConfig}
+                compact
+                fullWidth
+                hideProfileExtras={config.layout === 'creator'}
+              />
+            )}
           </div>
         </div>
       </main>

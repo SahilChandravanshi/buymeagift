@@ -12,9 +12,15 @@ export function Footer() {
         <span>Buy Me a Gift • 100% Free, Stateless, UPI-Only Creator Support</span>
         <span>
           © {year} Developed and maintained by{' '}
-          <strong className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+          <a
+            href="https://github.com/SahilChandravanshi/"
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold hover:underline underline-offset-2"
+            style={{ color: 'var(--text-primary)' }}
+          >
             Sahil Chandravanshi
-          </strong>
+          </a>
           . All rights reserved.
         </span>
       </div>

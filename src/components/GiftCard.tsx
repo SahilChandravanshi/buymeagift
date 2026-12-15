@@ -30,6 +30,8 @@ interface GiftCardProps {
   config: GiftConfig
   compact?: boolean
   fullWidth?: boolean
+  hideProfileExtras?: boolean
+  showAttribution?: boolean
 }
 
 function XLogoIcon({ className = 'w-3.5 h-3.5' }: { className?: string }) {
@@ -49,7 +51,7 @@ function countMessageChars(text: string): number {
 
 const CONFETTI_COLORS = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6', '#ef4444']
 
-export function GiftCard({ config, compact = false, fullWidth = false }: GiftCardProps) {
+export function GiftCard({ config, compact = false, fullWidth = false, hideProfileExtras = false, showAttribution = false }: GiftCardProps) {
   const [selectedIndex, setSelectedIndex] = useState<number>(1)
   const [customAmount, setCustomAmount] = useState<string>('')
   const [note, setNote] = useState<string>('')
@@ -223,6 +225,14 @@ export function GiftCard({ config, compact = false, fullWidth = false }: GiftCar
       }}
     >
       {/* Creator Header */}
+      {hideProfileExtras ? (
+        <div className="mb-5 text-center">
+          <h2 className="font-bold text-lg sm:text-xl leading-snug tracking-tight truncate">
+            {headerHeading}
+          </h2>
+        </div>
+      ) : (
+        <>
       <div className={`flex items-center justify-between gap-3.5 ${config.bio ? 'mb-3.5' : 'mb-6'}`}>
         <div className="flex items-center gap-3.5 min-w-0">
           {avatarMode === 'avatar' ? (
@@ -298,6 +308,8 @@ export function GiftCard({ config, compact = false, fullWidth = false }: GiftCar
         <p className="text-xs leading-relaxed mb-5" style={{ color: 'var(--text-secondary)' }}>
           {config.bio}
         </p>
+      )}
+        </>
       )}
 
       {thanked ? (
@@ -597,13 +609,27 @@ export function GiftCard({ config, compact = false, fullWidth = false }: GiftCar
 
       {/* Card Footer */}
       <div
-        className="mt-4 pt-3 text-center text-[11px] flex items-center justify-center gap-1.5"
+        className="mt-4 pt-3 text-center text-[11px] flex flex-col items-center justify-center gap-1"
         style={{
           borderTop: '1px solid var(--border-color)',
           color: 'var(--text-secondary)',
         }}
       >
         <span>100% Free • 0% Platform Fee • Direct UPI</span>
+        {showAttribution && (
+          <span className="text-[10px] opacity-85">
+            Developed by{' '}
+            <a
+              href="https://github.com/SahilChandravanshi/"
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold underline underline-offset-2 hover:opacity-100 transition-opacity"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              Sahil Chandravanshi
+            </a>
+          </span>
+        )}
       </div>
  
       {/* Add Message Pop-up Modal */}

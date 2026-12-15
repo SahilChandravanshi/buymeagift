@@ -9,7 +9,7 @@ export function EmbedPage() {
 
   return (
     <div className="min-h-screen bg-transparent flex items-center justify-center p-2">
-      <GiftCard config={config} compact fullWidth />
+      <GiftCard config={config} compact fullWidth showAttribution />
     </div>
   )
 }
