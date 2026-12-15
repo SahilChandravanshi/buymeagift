@@ -47,9 +47,9 @@ import { useTheme } from '@/context/ThemeContext'
 export function BuilderPage() {
   const { theme, setTheme } = useTheme()
   const [config, setConfig] = useState<Omit<GiftConfig, 'theme'>>({
-    name: DEFAULT_CONFIG.name,
+    name: '',
     bio: DEFAULT_CONFIG.bio,
-    upiId: DEFAULT_CONFIG.upiId,
+    upiId: '',
     avatarUrl: DEFAULT_CONFIG.avatarUrl,
     avatar: DEFAULT_CONFIG.avatar,
     borderRadius: DEFAULT_CONFIG.borderRadius,
@@ -97,7 +97,7 @@ export function BuilderPage() {
   <iframe src="${embedUrl}" width="460" height="720" style="border:none;border-radius:${config.borderRadius}px;max-width:100%;max-height:92vh;background:transparent;"></iframe>
 </div>`
 
-  const upiValid = isValidUpiId(config.upiId)
+  const upiValid = config.upiId.trim() === '' || isValidUpiId(config.upiId)
   const canAddTier = config.tiers.length < MAX_TIERS
   const canRemoveTier = config.tiers.length > MIN_TIERS
 
@@ -633,48 +633,226 @@ export function BuilderPage() {
                 </div>
               </div>
 
-              {/* Editable Tier Rows */}
-              <div className="space-y-2">
-                {config.tiers.map((tier, idx) => (
-                  <div
-                    key={idx}
-                    className="relative p-2 rounded-lg flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
-                    style={{
-                      backgroundColor: 'var(--bg-muted)',
-                      border: '1px solid var(--border-color)',
-                    }}
-                  >
-                    {/* Icon Picker Trigger */}
-                    <div className="relative flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setOpenIconPickerIdx(openIconPickerIdx === idx ? null : idx)
-                        }
-                        title="Choose from full emoji pack"
-                        className="h-9 w-9 rounded-md flex items-center justify-center text-xl cursor-pointer shrink-0 transition-transform hover:scale-105"
-                        style={{
-                          backgroundColor: 'var(--bg-card)',
-                          border: '1px solid var(--border-color)',
-                        }}
-                      >
-                        {tier.icon || '🎁'}
-                      </button>
+              {/* Editable Tier Rows (max 2 per row on mobile with auto-expanded odd last item, 1 row per item on desktop) */}
+              <div className="grid grid-cols-2 sm:grid-cols-1 gap-2">
+                {config.tiers.map((tier, idx) => {
+                  const isLastOddMobile =
+                    config.tiers.length % 2 === 1 && idx === config.tiers.length - 1
+                  const isRightColMobile = !isLastOddMobile && idx % 2 === 1
 
-                      <button
-                        type="button"
-                        onClick={() => removeTier(idx)}
-                        disabled={!canRemoveTier}
-                        className="sm:hidden ml-auto p-1.5 rounded-md opacity-65 disabled:opacity-20"
-                        style={{ color: 'var(--text-primary)' }}
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
+                  return (
+                    <div
+                      key={idx}
+                      className={`${
+                        isLastOddMobile ? 'col-span-2 sm:col-span-1' : 'col-span-1'
+                      } relative p-2 rounded-xl sm:rounded-lg`}
+                      style={{
+                        backgroundColor: 'var(--bg-muted)',
+                        border: '1px solid var(--border-color)',
+                      }}
+                    >
+                      {/* Mobile Compact 2-Column Card Layout */}
+                      <div className="sm:hidden flex flex-col h-full justify-between">
+                        <div className="flex items-stretch gap-1.5">
+                          {/* Left: Full-height Emoji/Logo Trigger */}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOpenIconPickerIdx(openIconPickerIdx === idx ? null : idx)
+                            }
+                            title="Choose from full emoji pack"
+                            className={`${
+                              isLastOddMobile ? 'w-14 text-3xl' : 'w-11 text-2xl'
+                            } min-h-[54px] rounded-lg flex items-center justify-center cursor-pointer shrink-0 transition-transform active:scale-95`}
+                            style={{
+                              backgroundColor: 'var(--bg-card)',
+                              border: '1px solid var(--border-color)',
+                            }}
+                          >
+                            {tier.icon || '🎁'}
+                          </button>
 
-                      {/* Categorized Emoji Selector + Full All-Emoji Search (1,280+ Emojis) */}
+                          {/* Right: Editable Amount + Remove + Tagline */}
+                          <div className="flex-1 min-w-0 flex flex-col justify-between gap-1">
+                            <div className="flex items-center gap-1">
+                              <div
+                                className="flex-1 min-w-0 flex items-center gap-0.5 px-1.5 py-1 rounded-md"
+                                style={{
+                                  backgroundColor: 'var(--bg-card)',
+                                  border: '1px solid var(--border-color)',
+                                }}
+                              >
+                                <IndianRupee
+                                  className="w-3 h-3 shrink-0"
+                                  style={{ color: 'var(--text-secondary)' }}
+                                />
+                                <input
+                                  type="number"
+                                  min="1"
+                                  max="100000"
+                                  value={tier.amount === 0 ? '' : tier.amount}
+                                  onChange={(e) =>
+                                    updateTier(idx, {
+                                      amount: Math.max(
+                                        0,
+                                        Math.min(100000, Number(e.target.value) || 0)
+                                      ),
+                                    })
+                                  }
+                                  placeholder="50"
+                                  className="w-full min-w-0 bg-transparent text-xs font-bold font-mono outline-none"
+                                  style={{ color: 'var(--text-primary)' }}
+                                />
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => removeTier(idx)}
+                                disabled={!canRemoveTier}
+                                title={
+                                  canRemoveTier
+                                    ? 'Remove tier'
+                                    : `Minimum ${MIN_TIERS} tiers required`
+                                }
+                                className="p-1 rounded-md opacity-65 hover:opacity-100 disabled:opacity-20 shrink-0"
+                                style={{
+                                  backgroundColor: 'var(--bg-card)',
+                                  border: '1px solid var(--border-color)',
+                                  color: 'var(--text-primary)',
+                                }}
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
+
+                            <input
+                              type="text"
+                              value={tier.tagline}
+                              maxLength={45}
+                              onChange={(e) => updateTier(idx, { tagline: e.target.value })}
+                              placeholder="Tagline..."
+                              className="w-full min-w-0 px-1.5 py-1 rounded-md text-[11px] outline-none"
+                              style={{
+                                backgroundColor: 'var(--bg-card)',
+                                border: '1px solid var(--border-color)',
+                                color: 'var(--text-primary)',
+                              }}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Bottom: Centered Editable Gift Name below divider */}
+                        <div
+                          className="mt-1.5 pt-1.5"
+                          style={{ borderTop: '1px solid var(--border-color)' }}
+                        >
+                          <input
+                            type="text"
+                            value={tier.name}
+                            maxLength={28}
+                            onChange={(e) => updateTier(idx, { name: e.target.value })}
+                            placeholder="Gift name"
+                            className="w-full px-1.5 py-1 rounded-md text-[11px] font-semibold text-center outline-none"
+                            style={{
+                              backgroundColor: 'var(--bg-card)',
+                              border: '1px solid var(--border-color)',
+                              color: 'var(--text-primary)',
+                            }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Desktop Compact Row Layout */}
+                      <div className="hidden sm:flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenIconPickerIdx(openIconPickerIdx === idx ? null : idx)
+                          }
+                          title="Choose from full emoji pack"
+                          className="h-9 w-9 rounded-md flex items-center justify-center text-xl cursor-pointer shrink-0 transition-transform hover:scale-105"
+                          style={{
+                            backgroundColor: 'var(--bg-card)',
+                            border: '1px solid var(--border-color)',
+                          }}
+                        >
+                          {tier.icon || '🎁'}
+                        </button>
+
+                        <input
+                          type="text"
+                          value={tier.name}
+                          maxLength={28}
+                          onChange={(e) => updateTier(idx, { name: e.target.value })}
+                          placeholder="Gift name"
+                          className="w-36 px-2.5 py-1.5 rounded-md text-xs font-medium outline-none"
+                          style={{
+                            backgroundColor: 'var(--bg-card)',
+                            border: '1px solid var(--border-color)',
+                            color: 'var(--text-primary)',
+                          }}
+                        />
+
+                        <input
+                          type="text"
+                          value={tier.tagline}
+                          maxLength={45}
+                          onChange={(e) => updateTier(idx, { tagline: e.target.value })}
+                          placeholder="Short tagline..."
+                          className="flex-1 min-w-0 px-2.5 py-1.5 rounded-md text-xs outline-none"
+                          style={{
+                            backgroundColor: 'var(--bg-card)',
+                            border: '1px solid var(--border-color)',
+                            color: 'var(--text-primary)',
+                          }}
+                        />
+
+                        <div
+                          className="w-24 flex items-center gap-1 px-2 py-1.5 rounded-md shrink-0"
+                          style={{
+                            backgroundColor: 'var(--bg-card)',
+                            border: '1px solid var(--border-color)',
+                          }}
+                        >
+                          <IndianRupee
+                            className="w-3 h-3 shrink-0"
+                            style={{ color: 'var(--text-secondary)' }}
+                          />
+                          <input
+                            type="number"
+                            min="1"
+                            max="100000"
+                            value={tier.amount === 0 ? '' : tier.amount}
+                            onChange={(e) =>
+                              updateTier(idx, {
+                                amount: Math.max(0, Math.min(100000, Number(e.target.value) || 0)),
+                              })
+                            }
+                            className="w-full min-w-0 bg-transparent text-xs font-semibold font-mono outline-none"
+                            style={{ color: 'var(--text-primary)' }}
+                          />
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => removeTier(idx)}
+                          disabled={!canRemoveTier}
+                          title={
+                            canRemoveTier ? 'Remove tier' : `Minimum ${MIN_TIERS} tiers required`
+                          }
+                          className="flex p-1.5 rounded-md opacity-65 hover:opacity-100 disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer shrink-0"
+                          style={{ color: 'var(--text-primary)' }}
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      {/* Shared Categorized Emoji Selector + Full All-Emoji Search Popover */}
                       {openIconPickerIdx === idx && (
                         <div
-                          className="absolute left-0 top-11 z-40 w-80 sm:w-96 p-3 rounded-xl"
+                          className={`absolute ${
+                            isRightColMobile ? 'right-0 sm:left-0 sm:right-auto' : 'left-0'
+                          } top-18 sm:top-11 z-40 w-[min(20rem,calc(100vw-3rem))] sm:w-96 p-3 rounded-xl`}
                           style={{
                             backgroundColor: 'var(--bg-card)',
                             border: '1px solid var(--border-color)',
@@ -702,7 +880,6 @@ export function BuilderPage() {
                             </button>
                           </div>
 
-                          {/* Search Bar across all 1,284+ emojis */}
                           <div
                             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg mb-2.5"
                             style={{
@@ -798,86 +975,15 @@ export function BuilderPage() {
                         </div>
                       )}
                     </div>
-
-                    {/* Tier Name */}
-                    <input
-                      type="text"
-                      value={tier.name}
-                      maxLength={28}
-                      onChange={(e) => updateTier(idx, { name: e.target.value })}
-                      placeholder="Gift name"
-                      className="sm:w-36 px-2.5 py-1.5 rounded-md text-xs font-medium outline-none"
-                      style={{
-                        backgroundColor: 'var(--bg-card)',
-                        border: '1px solid var(--border-color)',
-                        color: 'var(--text-primary)',
-                      }}
-                    />
-
-                    {/* Tier Tagline */}
-                    <input
-                      type="text"
-                      value={tier.tagline}
-                      maxLength={45}
-                      onChange={(e) => updateTier(idx, { tagline: e.target.value })}
-                      placeholder="Short tagline..."
-                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-md text-xs outline-none"
-                      style={{
-                        backgroundColor: 'var(--bg-card)',
-                        border: '1px solid var(--border-color)',
-                        color: 'var(--text-primary)',
-                      }}
-                    />
-
-                    {/* Tier Amount */}
-                    <div
-                      className="sm:w-24 flex items-center gap-1 px-2 py-1.5 rounded-md shrink-0"
-                      style={{
-                        backgroundColor: 'var(--bg-card)',
-                        border: '1px solid var(--border-color)',
-                      }}
-                    >
-                      <IndianRupee
-                        className="w-3 h-3 shrink-0"
-                        style={{ color: 'var(--text-secondary)' }}
-                      />
-                      <input
-                        type="number"
-                        min="1"
-                        max="100000"
-                        value={tier.amount === 0 ? '' : tier.amount}
-                        onChange={(e) =>
-                          updateTier(idx, {
-                            amount: Math.max(0, Math.min(100000, Number(e.target.value) || 0)),
-                          })
-                        }
-                        className="w-full min-w-0 bg-transparent text-xs font-semibold font-mono outline-none"
-                        style={{ color: 'var(--text-primary)' }}
-                      />
-                    </div>
-
-                    {/* Desktop Remove Button */}
-                    <button
-                      type="button"
-                      onClick={() => removeTier(idx)}
-                      disabled={!canRemoveTier}
-                      title={
-                        canRemoveTier ? 'Remove tier' : `Minimum ${MIN_TIERS} tiers required`
-                      }
-                      className="hidden sm:flex p-1.5 rounded-md opacity-65 hover:opacity-100 disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer shrink-0"
-                      style={{ color: 'var(--text-primary)' }}
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
+                  )
+                })}
 
                 {/* + Add a Step Button right below the steps (up to 6) */}
                 <button
                   type="button"
                   onClick={addTier}
                   disabled={!canAddTier}
-                  className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-medium transition-opacity cursor-pointer hover:opacity-90 disabled:opacity-35 disabled:cursor-not-allowed"
+                  className="col-span-2 sm:col-span-1 w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-medium transition-opacity cursor-pointer hover:opacity-90 disabled:opacity-35 disabled:cursor-not-allowed"
                   style={{
                     backgroundColor: 'var(--bg-input)',
                     color: 'var(--text-primary)',

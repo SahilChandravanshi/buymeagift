@@ -103,7 +103,7 @@ export function GiftCard({ config, compact = false, fullWidth = false }: GiftCar
   const defaultNote = isCustom
     ? `Gift for ${config.name}`
     : `${activeTier?.name ?? 'Gift'} for ${config.name}`
-  const upiUri = buildUpiUri(config.upiId, config.name, activeAmount, note || defaultNote)
+  const upiUri = buildUpiUri(config.upiId.trim() || 'yourname@upi', config.name.trim() || 'Your Name', activeAmount, note || defaultNote)
 
   const themeObj = THEMES.find((t) => t.id === config.theme) ?? THEMES[0]
   const cardRadius = Math.max(0, Math.min(28, config.borderRadius ?? 16))
@@ -129,7 +129,7 @@ export function GiftCard({ config, compact = false, fullWidth = false }: GiftCar
 
   const handleCopyUpi = async () => {
     try {
-      await navigator.clipboard.writeText(config.upiId)
+      await navigator.clipboard.writeText(config.upiId.trim() || 'yourname@upi')
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
@@ -372,14 +372,17 @@ export function GiftCard({ config, compact = false, fullWidth = false }: GiftCar
                 const isSelected = !isCustom && selectedIndex === idx
                 const isTooltipOpen = tooltipIdx === idx
                 const count = config.tiers.length
-                let spanClass = 'col-span-3 sm:col-span-2'
+                const mobileSpan =
+                  count === 1 || (count % 2 === 1 && idx === count - 1)
+                    ? 'col-span-6'
+                    : 'col-span-3'
+                let desktopSpan = 'sm:col-span-2'
                 if (count === 4) {
-                  spanClass = 'col-span-3'
+                  desktopSpan = 'sm:col-span-3'
                 } else if (count === 5) {
-                  spanClass = idx < 3 ? 'col-span-3 sm:col-span-2' : 'col-span-3'
-                } else if (count === 3 && idx === 2) {
-                  spanClass = 'col-span-6 sm:col-span-2'
+                  desktopSpan = idx < 3 ? 'sm:col-span-2' : 'sm:col-span-3'
                 }
+                const spanClass = `${mobileSpan} ${desktopSpan}`
 
                 return (
                   <div key={`${tier.name}-${idx}`} className={`${spanClass} relative`}>
