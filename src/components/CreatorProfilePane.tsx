@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, Gift, Github, Globe, Instagram, Youtube } from 'lucide-react'
+import { ArrowUpRight, Gift, Github, Globe, Instagram, Pin, Youtube } from 'lucide-react'
 import { AVATAR_BG_COLORS, DEFAULT_AVATAR, GiftConfig, normalizeUrl } from '@/lib/config'
 import { CustomAvatar } from '@/components/CustomAvatar'
 
 interface CreatorProfilePaneProps {
   config: GiftConfig
+  section?: 'all' | 'header' | 'projects'
 }
 
 function XLogoIcon({ className = 'w-4 h-4' }: { className?: string }) {
@@ -19,7 +20,7 @@ function isImageUrl(val: string): boolean {
   return /^(https?:\/\/|data:image\/)/i.test(val.trim())
 }
 
-export function CreatorProfilePane({ config }: CreatorProfilePaneProps) {
+export function CreatorProfilePane({ config, section = 'all' }: CreatorProfilePaneProps) {
   const [avatarError, setAvatarError] = useState(false)
 
   const avatarMode = config.avatar?.mode ?? (config.avatarUrl ? 'photo' : 'initials')
@@ -55,8 +56,18 @@ export function CreatorProfilePane({ config }: CreatorProfilePaneProps) {
     { key: 'website', url: normalizeUrl(config.socials.website), icon: Globe, label: 'Website' },
   ].filter((item) => Boolean(item.url))
 
+  const sortedShowcase = [
+    ...config.showcase.filter((item) => item.pinned),
+    ...config.showcase.filter((item) => !item.pinned),
+  ]
+
+  const showHeader = section === 'all' || section === 'header'
+  const showProjects = section === 'all' || section === 'projects'
+
   return (
     <div className="w-full space-y-6">
+      {showHeader && (
+        <>
       {/* Header: Avatar + Name + Headline */}
       <div className="flex items-start gap-4 sm:gap-5">
         {avatarMode === 'avatar' ? (
@@ -147,40 +158,58 @@ export function CreatorProfilePane({ config }: CreatorProfilePaneProps) {
         </p>
       )}
 
-      {/* Showcase Section ("Things I Make") */}
-      {config.showcase.length > 0 && (
-        <div className="space-y-3.5 pt-2">
-          <div
-            className="pb-2 text-xs font-semibold uppercase tracking-widest"
-            style={{
-              color: 'var(--text-secondary)',
-              borderBottom: '1px solid var(--border-color)',
-            }}
-          >
-            {config.showcaseHeading.trim() || 'Things I Make'}
-          </div>
+        </>
+      )}
 
-          <div className="space-y-3">
-            {config.showcase.map((item, idx) => {
+      {/* Showcase Section ("Things I Make") */}
+      {showProjects && sortedShowcase.length > 0 && (
+        <div className={section === 'all' ? 'space-y-1 pt-2' : ''}>
+          {section === 'all' && (
+            <div
+              className="pb-2 text-xs font-semibold uppercase tracking-widest"
+              style={{
+                color: 'var(--text-secondary)',
+                borderBottom: '1px solid var(--border-color)',
+              }}
+            >
+              {config.showcaseHeading.trim() || 'Things I Make'}
+            </div>
+          )}
+
+          <div>
+            {sortedShowcase.map((item, idx) => {
               const linkUrl = normalizeUrl(item.url)
               const hasPhoto = isImageUrl(item.icon)
+              const isLast = idx === sortedShowcase.length - 1
 
               return (
                 <div
                   key={`${item.title}-${idx}`}
-                  className="flex items-stretch overflow-hidden"
+                  className="flex items-stretch gap-4 py-4"
                   style={{
-                    backgroundColor: 'var(--bg-card)',
-                    border: '1px solid var(--border-color)',
-                    borderRadius: `${cardRadius}px`,
-                    boxShadow: 'var(--shadow-card)',
+                    borderBottom: isLast ? 'none' : '1px solid var(--border-color)',
                   }}
                 >
-                  <div className={`${hasPhoto ? 'w-2/3' : 'w-full'} min-w-0 p-4 flex flex-col justify-start`}>
+                  <div className={`${hasPhoto ? 'w-2/3' : 'w-full'} min-w-0 flex flex-col justify-start`}>
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-semibold text-sm sm:text-base leading-snug truncate">
-                        {item.title || 'Untitled Project'}
-                      </h3>
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        {item.pinned && (
+                          <span
+                            title="Pinned project"
+                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0"
+                            style={{
+                              backgroundColor: 'var(--bg-muted)',
+                              color: 'var(--text-primary)',
+                            }}
+                          >
+                            <Pin className="w-2.5 h-2.5" />
+                            Pinned
+                          </span>
+                        )}
+                        <h3 className="font-semibold text-sm sm:text-base leading-snug truncate">
+                          {item.title || 'Untitled Project'}
+                        </h3>
+                      </div>
                       {linkUrl && (
                         <a
                           href={linkUrl}
@@ -207,10 +236,10 @@ export function CreatorProfilePane({ config }: CreatorProfilePaneProps) {
 
                   {hasPhoto && (
                     <div
-                      className="w-1/3 shrink-0 self-stretch relative overflow-hidden select-none min-h-[112px]"
+                      className="w-1/3 shrink-0 self-stretch relative overflow-hidden select-none min-h-[96px]"
                       style={{
                         backgroundColor: 'var(--bg-muted)',
-                        borderLeft: '1px solid var(--border-color)',
+                        borderRadius: `${innerRadius}px`,
                       }}
                     >
                       <img

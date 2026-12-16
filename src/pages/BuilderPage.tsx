@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import {
+  ArrowDown,
+  ArrowUp,
   Check,
   Code2,
   Copy,
@@ -9,6 +11,7 @@ import {
   IndianRupee,
   Link2,
   MessageSquareHeart,
+  Pin,
   Plus,
   Search,
   SlidersHorizontal,
@@ -38,6 +41,7 @@ import {
   MAX_RADIUS,
   MAX_SHOWCASE_DESC_CHARS,
   MAX_SHOWCASE_DESC_WORDS,
+  MAX_PINNED_SHOWCASE,
   MAX_SHOWCASE_ITEMS,
   MAX_TIERS,
   MIN_RADIUS,
@@ -75,6 +79,7 @@ export function BuilderPage() {
   const [avatarModalOpen, setAvatarModalOpen] = useState(false)
   const [openIconPickerIdx, setOpenIconPickerIdx] = useState<number | null>(null)
   const [emojiSearch, setEmojiSearch] = useState('')
+  const [showcaseSearch, setShowcaseSearch] = useState('')
   const [activeTab, setActiveTab] = useState<'link' | 'embed' | 'floating'>('link')
   const [previewPane, setPreviewPane] = useState<'card' | 'left'>('card')
   const [copiedKey, setCopiedKey] = useState<'link' | 'compact-link' | 'creator-link' | 'embed' | 'floating' | null>(null)
@@ -214,6 +219,45 @@ export function BuilderPage() {
       ...prev,
       showcase: prev.showcase.filter((_, i) => i !== index),
     }))
+  }
+
+  const moveShowcaseItem = (index: number, direction: -1 | 1) => {
+    setConfig((prev) => {
+      const target = index + direction
+      if (target < 0 || target >= prev.showcase.length) return prev
+      const next = [...prev.showcase]
+      const [moved] = next.splice(index, 1)
+      next.splice(target, 0, moved)
+      return { ...prev, showcase: next }
+    })
+  }
+
+  const pinnedShowcaseCount = config.showcase.filter((item) => item.pinned).length
+
+  const filteredShowcaseEntries = useMemo(() => {
+    const q = showcaseSearch.trim().toLowerCase()
+    return config.showcase
+      .map((item, idx) => ({ item, idx }))
+      .filter(({ item }) => {
+        if (!q) return true
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.description.toLowerCase().includes(q) ||
+          item.url.toLowerCase().includes(q)
+        )
+      })
+  }, [config.showcase, showcaseSearch])
+
+  const togglePinShowcaseItem = (index: number) => {
+    setConfig((prev) => {
+      const current = prev.showcase[index]
+      if (!current) return prev
+      const currentPinnedCount = prev.showcase.filter((item) => item.pinned).length
+      if (!current.pinned && currentPinnedCount >= MAX_PINNED_SHOWCASE) return prev
+      const next = [...prev.showcase]
+      next[index] = { ...current, pinned: !current.pinned }
+      return { ...prev, showcase: next }
+    })
   }
 
   const loadSampleShowcase = () => {
@@ -701,7 +745,7 @@ export function BuilderPage() {
                       Creator Page Showcase (Left Column)
                     </h2>
                     <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-secondary)' }}>
-                      Shown on the left side of your public page. Embedded widgets stay compact.
+                      Shown on the left side of your public page (up to 20 projects, pin up to 3 to top). Pinned: {pinnedShowcaseCount}/{MAX_PINNED_SHOWCASE}.
                     </p>
                   </div>
                   {config.showcase.length === 0 && (
@@ -758,8 +802,52 @@ export function BuilderPage() {
                   />
                 </div>
 
-                <div className="space-y-2.5">
-                  {config.showcase.map((item, idx) => (
+                <div className="space-y-3">
+                  {/* Search Created Projects */}
+                  {config.showcase.length > 0 && (
+                    <div
+                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg"
+                      style={{
+                        backgroundColor: 'var(--bg-input)',
+                        border: '1px solid var(--border-color)',
+                      }}
+                    >
+                      <Search className="w-3.5 h-3.5 shrink-0 opacity-60" />
+                      <input
+                        type="text"
+                        value={showcaseSearch}
+                        onChange={(e) => setShowcaseSearch(e.target.value)}
+                        placeholder={`Search ${config.showcase.length} project${config.showcase.length === 1 ? '' : 's'} by title, description, or URL...`}
+                        className="w-full bg-transparent text-xs outline-none"
+                        style={{ color: 'var(--text-primary)' }}
+                      />
+                      {showcaseSearch && (
+                        <button
+                          type="button"
+                          onClick={() => setShowcaseSearch('')}
+                          className="opacity-60 hover:opacity-100 cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Scrollable Projects Area (shows up to ~5 projects before scrolling) */}
+                  <div className="max-h-[960px] overflow-y-auto pr-1 space-y-2.5">
+                  {filteredShowcaseEntries.length === 0 && showcaseSearch.trim() ? (
+                    <div
+                      className="py-6 text-center text-xs rounded-xl"
+                      style={{
+                        backgroundColor: 'var(--bg-muted)',
+                        color: 'var(--text-secondary)',
+                        border: '1px solid var(--border-color)',
+                      }}
+                    >
+                      No projects matching &ldquo;{showcaseSearch.trim()}&rdquo;.
+                    </div>
+                  ) : null}
+                  {filteredShowcaseEntries.map(({ item, idx }) => (
                     <div
                       key={idx}
                       className="p-3 rounded-xl space-y-2"
@@ -768,7 +856,7 @@ export function BuilderPage() {
                         border: '1px solid var(--border-color)',
                       }}
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         <input
                           type="text"
                           maxLength={60}
@@ -782,6 +870,62 @@ export function BuilderPage() {
                             color: 'var(--text-primary)',
                           }}
                         />
+
+                        {/* Pin Button (up to 3 pinned to top) */}
+                        <button
+                          type="button"
+                          onClick={() => togglePinShowcaseItem(idx)}
+                          disabled={!item.pinned && pinnedShowcaseCount >= MAX_PINNED_SHOWCASE}
+                          title={
+                            item.pinned
+                              ? 'Unpin project'
+                              : pinnedShowcaseCount >= MAX_PINNED_SHOWCASE
+                                ? `Maximum ${MAX_PINNED_SHOWCASE} pinned projects`
+                                : 'Pin to top (max 3)'
+                          }
+                          className="p-1.5 rounded-md transition-colors cursor-pointer shrink-0 disabled:opacity-25 disabled:cursor-not-allowed"
+                          style={{
+                            backgroundColor: item.pinned ? 'var(--accent)' : 'var(--bg-card)',
+                            color: item.pinned ? 'var(--accent-fg)' : 'var(--text-primary)',
+                            border: `1px solid ${item.pinned ? 'var(--accent)' : 'var(--border-color)'}`,
+                          }}
+                        >
+                          <Pin className="w-3.5 h-3.5" />
+                        </button>
+
+                        {/* Move Up */}
+                        <button
+                          type="button"
+                          onClick={() => moveShowcaseItem(idx, -1)}
+                          disabled={idx === 0}
+                          title="Move up"
+                          className="p-1.5 rounded-md opacity-70 hover:opacity-100 disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer shrink-0"
+                          style={{
+                            backgroundColor: 'var(--bg-card)',
+                            border: '1px solid var(--border-color)',
+                            color: 'var(--text-primary)',
+                          }}
+                        >
+                          <ArrowUp className="w-3.5 h-3.5" />
+                        </button>
+
+                        {/* Move Down */}
+                        <button
+                          type="button"
+                          onClick={() => moveShowcaseItem(idx, 1)}
+                          disabled={idx === config.showcase.length - 1}
+                          title="Move down"
+                          className="p-1.5 rounded-md opacity-70 hover:opacity-100 disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer shrink-0"
+                          style={{
+                            backgroundColor: 'var(--bg-card)',
+                            border: '1px solid var(--border-color)',
+                            color: 'var(--text-primary)',
+                          }}
+                        >
+                          <ArrowDown className="w-3.5 h-3.5" />
+                        </button>
+
+                        {/* Remove */}
                         <button
                           type="button"
                           onClick={() => removeShowcaseItem(idx)}
@@ -863,6 +1007,8 @@ export function BuilderPage() {
                       </div>
                     </div>
                   ))}
+
+                  </div>
 
                   <button
                     type="button"

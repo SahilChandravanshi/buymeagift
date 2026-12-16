@@ -5,7 +5,8 @@ export type ThemeId =
 
 export const MIN_TIERS = 3
 export const MAX_TIERS = 6
-export const MAX_SHOWCASE_ITEMS = 5
+export const MAX_SHOWCASE_ITEMS = 20
+export const MAX_PINNED_SHOWCASE = 3
 export const MAX_SHOWCASE_DESC_WORDS = 100
 export const MAX_SHOWCASE_DESC_CHARS = 700
 export const MIN_RADIUS = 0
@@ -34,6 +35,7 @@ export interface ShowcaseItem {
   title: string
   description: string
   url: string
+  pinned?: boolean
 }
 
 export const SAMPLE_SHOWCASE_ITEMS: ShowcaseItem[] = [
@@ -740,6 +742,7 @@ export function encodeConfig(config: GiftConfig): string {
             t: item.title.trim().slice(0, 60) || 'Project',
             d: item.description.trim().slice(0, MAX_SHOWCASE_DESC_CHARS),
             u: item.url.trim().slice(0, 200) || undefined,
+            p: item.pinned ? 1 : undefined,
           }))
         : undefined,
   }
@@ -808,11 +811,12 @@ export function decodeConfig(encoded: string | null): GiftConfig | null {
         showcase: Array.isArray(raw.sc)
           ? raw.sc
               .slice(0, MAX_SHOWCASE_ITEMS)
-              .map((item: { i?: string; t?: string; d?: string; u?: string }) => ({
+              .map((item: { i?: string; t?: string; d?: string; u?: string; p?: number }) => ({
                 icon: String(item.i ?? '').slice(0, 300),
                 title: String(item.t ?? 'Project').slice(0, 60),
                 description: String(item.d ?? '').slice(0, MAX_SHOWCASE_DESC_CHARS),
                 url: String(item.u ?? '').slice(0, 200),
+                pinned: Boolean(item.p),
               }))
           : [],
       }

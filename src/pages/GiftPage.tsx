@@ -14,6 +14,7 @@ export function GiftPage() {
 
   const [activeTheme, setActiveTheme] = useState<ThemeId>(baseConfig.theme)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [mobileTab, setMobileTab] = useState<'support' | 'projects'>('support')
   const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -138,26 +139,82 @@ export function GiftPage() {
       </div>
 
       <main
-        className={`flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 ${
+        className={`flex-1 flex flex-col w-full mx-auto px-4 sm:px-6 lg:px-8 ${
           isCreatorPage
-            ? 'max-w-7xl py-6 sm:py-10 lg:py-12'
-            : 'flex flex-col items-center justify-center py-6'
+            ? 'max-w-7xl pt-6 pb-6 sm:pt-10 lg:pt-12'
+            : 'items-center justify-center py-6'
         }`}
       >
         {isCreatorPage ? (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            <div className="lg:col-span-7">
-              <CreatorProfilePane config={config} />
+          <>
+            {/* Mobile-only Tabbed Creator Layout (< lg) */}
+            <div className="lg:hidden space-y-5">
+              <CreatorProfilePane config={config} section="header" />
+
+              {/* Minimal Underline Tabs: 1st = Gift me, 2nd = Things I Make */}
+              <div
+                className="flex items-center gap-6"
+                style={{ borderBottom: '1px solid var(--border-color)' }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setMobileTab('support')}
+                  className="pb-2.5 -mb-px text-xs font-semibold uppercase tracking-widest transition-colors cursor-pointer"
+                  style={{
+                    color: mobileTab === 'support' ? 'var(--text-primary)' : 'var(--text-secondary)',
+                    borderBottom:
+                      mobileTab === 'support' ? '2px solid var(--accent)' : '2px solid transparent',
+                  }}
+                >
+                  Gift me
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileTab('projects')}
+                  className="pb-2.5 -mb-px text-xs font-semibold uppercase tracking-widest transition-colors cursor-pointer truncate"
+                  style={{
+                    color: mobileTab === 'projects' ? 'var(--text-primary)' : 'var(--text-secondary)',
+                    borderBottom:
+                      mobileTab === 'projects' ? '2px solid var(--accent)' : '2px solid transparent',
+                  }}
+                >
+                  {config.showcaseHeading.trim() || 'Things I Make'}
+                </button>
+              </div>
+
+              {mobileTab === 'support' ? (
+                <div className="w-full max-w-[460px] mx-auto">
+                  <GiftCard config={config} hideProfileExtras fullWidth />
+                </div>
+              ) : config.showcase.length > 0 ? (
+                <CreatorProfilePane config={config} section="projects" />
+              ) : (
+                <div
+                  className="py-8 text-center text-xs"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  No projects added yet.
+                </div>
+              )}
             </div>
-            <div className="lg:col-span-5 lg:sticky lg:top-8 w-full max-w-[460px] mx-auto lg:ml-auto lg:mr-0">
-              <GiftCard config={config} hideProfileExtras fullWidth />
+
+            {/* Desktop 2-Column Side-by-Side Layout (lg+) */}
+            <div className="hidden lg:grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              <div className="lg:col-span-7">
+                <CreatorProfilePane config={config} section="all" />
+              </div>
+              <div className="lg:col-span-5 lg:sticky lg:top-8 w-full max-w-[460px] mx-auto lg:ml-auto lg:mr-0">
+                <GiftCard config={config} hideProfileExtras fullWidth />
+              </div>
             </div>
-          </div>
+          </>
         ) : (
-          <GiftCard config={config} />
+          <div className="my-auto w-full flex justify-center">
+            <GiftCard config={config} />
+          </div>
         )}
 
-        <div className="mt-8 text-center">
+        <div className="mt-auto pt-8 text-center">
           <Link
             to="/"
             className="text-xs font-medium opacity-75 hover:opacity-100 transition-opacity underline underline-offset-4"
