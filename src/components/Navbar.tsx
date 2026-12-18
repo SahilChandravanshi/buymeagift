@@ -17,6 +17,7 @@ export function Navbar({ compactPreviewUrl, creatorPreviewUrl }: NavbarProps) {
 
   const activeThemeObj = THEMES.find((t) => t.id === theme) ?? THEMES[0]
   const isBuilder = location.pathname === '/builder'
+  const isLanding = location.pathname === '/'
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -68,7 +69,26 @@ export function Navbar({ compactPreviewUrl, creatorPreviewUrl }: NavbarProps) {
             </span>
           </div>
         </Link>
-
+{isLanding && (
+          <nav
+            aria-label="Landing page sections"
+            className="hidden lg:flex items-center gap-6 text-xs sm:text-sm font-medium"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            <a href="#features" className="hover:opacity-100 opacity-85 transition-opacity">
+              Features
+            </a>
+            <a href="#gift-ideas" className="hover:opacity-100 opacity-85 transition-opacity">
+              Gift Ideas
+            </a>
+            <a href="#themes" className="hover:opacity-100 opacity-85 transition-opacity">
+              Themes
+            </a>
+            <a href="#faq" className="hover:opacity-100 opacity-85 transition-opacity">
+              FAQ
+            </a>
+          </nav>
+        )}
         <div className="flex items-center gap-2.5 sm:gap-3">
           {isBuilder && compactPreviewUrl && creatorPreviewUrl ? (
             <div className="flex items-center gap-1.5 sm:gap-2">
