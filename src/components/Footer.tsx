@@ -9,9 +9,9 @@ export function Footer() {
       }}
     >
       <div className="w-full max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
-        <span>Buy Me a Gift • 100% Free, Stateless, UPI-Only Creator Support</span>
+        <span>100% Free, Stateless, UPI-Only Creator Support</span>
         <span>
-          © {year} Developed and maintained by{' '}
+          © {year} Developed by{' '}
           <a
             href="https://github.com/SahilChandravanshi/"
             target="_blank"

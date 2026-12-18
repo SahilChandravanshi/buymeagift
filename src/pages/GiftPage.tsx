@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Check, ChevronDown, Palette } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { GiftCard } from '@/components/GiftCard'
 import { CreatorProfilePane } from '@/components/CreatorProfilePane'
 import { Footer } from '@/components/Footer'
@@ -76,11 +76,12 @@ export function GiftPage() {
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-expanded={menuOpen}
             aria-haspopup="menu"
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+            aria-label={`Change theme (current: ${activeThemeObj.name})`}
+            title={`Theme: ${activeThemeObj.name}`}
+            className="inline-flex items-center gap-2 p-1.5 rounded-lg text-xs font-medium transition-opacity hover:opacity-80 cursor-pointer"
             style={{
-              backgroundColor: 'var(--bg-card)',
+              backgroundColor: 'transparent',
               color: 'var(--text-primary)',
-              border: '1px solid var(--border-color)',
             }}
           >
             <span
@@ -93,12 +94,6 @@ export function GiftPage() {
               <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: activeThemeObj.swatch }} />
             </span>
             <span className="hidden sm:inline">{activeThemeObj.name}</span>
-            <Palette className="w-3.5 h-3.5 sm:hidden opacity-75" />
-            <ChevronDown
-              className={`w-3.5 h-3.5 opacity-60 transition-transform duration-150 ${
-                menuOpen ? 'rotate-180' : ''
-              }`}
-            />
           </button>
 
           {menuOpen && (

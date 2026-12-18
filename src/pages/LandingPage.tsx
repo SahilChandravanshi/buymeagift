@@ -190,7 +190,7 @@ export function LandingPage() {
         <div className="min-h-[calc(100svh-4rem)] flex flex-col justify-between py-6 sm:py-8 lg:py-10 gap-6 lg:gap-8">
           {/* Hero Section */}
           <section className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-            <div className="lg:col-span-6 space-y-5">
+            <div className="lg:col-span-6 space-y-5 flex flex-col items-center text-center lg:items-start lg:text-left">
               <div
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium"
                 style={{
@@ -231,7 +231,7 @@ export function LandingPage() {
                 A simple way for your audience to support you with meaningful gifts.
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
                 <Link
                   to="/builder"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold transition-opacity hover:opacity-90"
@@ -504,12 +504,12 @@ export function LandingPage() {
         {/* Gift Ideas Showcase Row */}
         <section id="gift-ideas" className="py-12 sm:py-16 scroll-mt-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-4 space-y-3 relative">
+            <div className="lg:col-span-4 space-y-3 relative text-center lg:text-left">
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight">
                 Turn plain numbers into meaningful gifts—
               </h2>
               <p
-                className="text-sm sm:text-base leading-relaxed"
+                className="text-sm sm:text-base leading-relaxed max-w-md mx-auto lg:mx-0"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 like Presents, Chai, YouTube-style Jewels, or Dev Coffee—with icons, names, and
@@ -532,7 +532,7 @@ export function LandingPage() {
 
             <div className="lg:col-span-8">
               <div
-                className="p-4 sm:p-5 rounded-3xl grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"
+                className="p-3.5 sm:p-5 rounded-3xl grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-3 gap-y-5 sm:gap-3"
                 style={{
                   backgroundColor: 'var(--bg-card)',
                   border: '1px solid var(--border-color)',
@@ -542,25 +542,33 @@ export function LandingPage() {
                 {GIFT_IDEAS.map((gift, idx) => (
                   <div
                     key={gift.name}
-                    className={`flex flex-col items-center text-center p-2 ${
-                      idx === 4 ? 'col-span-2 sm:col-span-1' : ''
+                    className={`flex items-center p-1 sm:p-2 ${
+                      idx === 4
+                        ? 'col-span-2 flex-row justify-center gap-4 text-left sm:col-span-1 sm:flex-col sm:justify-start sm:gap-0 sm:text-center'
+                        : 'flex-col text-center'
                     }`}
                   >
                     <div
-                      className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl mb-3"
+                      className={`${
+                        idx === 4
+                          ? 'w-28 h-28 shrink-0 sm:w-20 sm:h-20 sm:mb-3'
+                          : 'w-full max-w-28 aspect-square shrink-0 mb-2.5 sm:w-20 sm:h-20 sm:max-w-none sm:aspect-auto sm:mb-3'
+                      } rounded-2xl flex items-center justify-center text-5xl sm:text-4xl`}
                       style={{ backgroundColor: gift.bg }}
                     >
                       {gift.icon}
                     </div>
-                    <h3 className="text-xs sm:text-sm font-bold leading-tight whitespace-nowrap">
-                      {gift.name}
-                    </h3>
-                    <p
-                      className="text-[11px] mt-1 leading-snug whitespace-nowrap"
-                      style={{ color: 'var(--text-secondary)' }}
-                    >
-                      {gift.tagline}
-                    </p>
+                    <div className={idx === 4 ? 'min-w-0 sm:w-full' : 'min-w-0 w-full'}>
+                      <h3 className="text-base sm:text-sm font-bold leading-tight whitespace-nowrap">
+                        {gift.name}
+                      </h3>
+                      <p
+                        className="text-xs sm:text-[11px] mt-1 leading-snug whitespace-nowrap"
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        {gift.tagline}
+                      </p>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -587,13 +595,22 @@ export function LandingPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-8 sm:gap-y-10 lg:gap-y-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-0 sm:gap-y-10 lg:gap-y-12">
             {FEATURES.map((f, idx) => {
               const Icon = f.icon
               return (
                 <div
                   key={f.title}
-                  className="relative px-2 py-2 sm:px-6 lg:px-8"
+                  className={`relative px-2 ${
+                    idx === 0
+                      ? 'pt-2 pb-6'
+                      : idx === FEATURES.length - 1
+                        ? 'pt-6 pb-2'
+                        : 'py-6'
+                  } sm:py-2 sm:px-6 lg:px-8 text-center sm:text-left ${
+                    idx < FEATURES.length - 1 ? 'border-b sm:border-b-0' : ''
+                  }`}
+                  style={{ borderColor: 'var(--border-color)' }}
                 >
                   {/* Standalone vertical hairline between items in the same row */}
                   <span
@@ -601,7 +618,7 @@ export function LandingPage() {
                     className={`${FEATURE_VERTICAL_DIVIDER_CLASSES[idx]} absolute left-0 top-1.5 bottom-1.5 w-px pointer-events-none`}
                     style={{ backgroundColor: 'var(--border-color)' }}
                   />
-                  <div className="flex items-center gap-3 mb-2.5">
+                  <div className="flex items-center justify-center sm:justify-start gap-3 mb-2.5">
                     <div
                       className="h-9 w-9 shrink-0 rounded-xl flex items-center justify-center"
                       style={{
@@ -614,7 +631,7 @@ export function LandingPage() {
                     <h3 className="font-semibold text-sm sm:text-[15px] leading-snug">{f.title}</h3>
                   </div>
                   <p
-                    className="text-xs sm:text-[13px] leading-relaxed"
+                    className="text-xs sm:text-[13px] leading-relaxed max-w-xs mx-auto sm:max-w-none sm:mx-0"
                     style={{ color: 'var(--text-secondary)' }}
                   >
                     {f.desc}
@@ -828,10 +845,6 @@ export function LandingPage() {
                 </strong>{' '}
                 using the theme selector in the top-right corner.
               </span>
-              <ArrowUpRight
-                className="w-3.5 h-3.5 shrink-0 opacity-75"
-                style={{ color: 'var(--text-primary)' }}
-              />
             </p>
           </div>
         </section>
@@ -899,7 +912,7 @@ export function LandingPage() {
 
             <Link
               to="/builder"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold bg-white text-zinc-900 transition-opacity hover:opacity-90 shrink-0"
+              className="self-center md:self-auto inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold bg-white text-zinc-900 transition-opacity hover:opacity-90 shrink-0"
             >
               Create Your Gift Page
               <ArrowRight className="w-4 h-4" />
