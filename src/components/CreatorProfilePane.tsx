@@ -112,7 +112,7 @@ export function CreatorProfilePane({ config, section = 'all' }: CreatorProfilePa
           </h1>
           {config.bio && (
             <p
-              className="mt-1.5 text-sm sm:text-base leading-relaxed"
+              className="mt-1.5 text-sm sm:text-base leading-relaxed break-words whitespace-pre-line line-clamp-3"
               style={{ color: 'var(--text-secondary)' }}
             >
               {config.bio}
@@ -236,7 +236,7 @@ export function CreatorProfilePane({ config, section = 'all' }: CreatorProfilePa
 
                   {hasPhoto && (
                     <div
-                      className="w-1/3 shrink-0 self-stretch relative overflow-hidden select-none min-h-[96px]"
+                      className="w-1/3 shrink-0 self-stretch relative overflow-hidden select-none min-h-24"
                       style={{
                         backgroundColor: 'var(--bg-muted)',
                         borderRadius: `${innerRadius}px`,

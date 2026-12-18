@@ -9,6 +9,8 @@ export const MAX_SHOWCASE_ITEMS = 20
 export const MAX_PINNED_SHOWCASE = 3
 export const MAX_SHOWCASE_DESC_WORDS = 100
 export const MAX_SHOWCASE_DESC_CHARS = 700
+export const MAX_BIO_CHARS = 120
+export const MAX_BIO_LINES = 3
 export const MIN_RADIUS = 0
 export const MAX_RADIUS = 28
 export const DEFAULT_RADIUS = 16
@@ -684,10 +686,19 @@ export const DEFAULT_CONFIG: GiftConfig = {
   showcase: [],
 }
 
+export function clampBio(text: string): string {
+  return text
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .slice(0, MAX_BIO_LINES)
+    .join('\n')
+    .slice(0, MAX_BIO_CHARS)
+}
+
 export function encodeConfig(config: GiftConfig): string {
   const compact = {
     n: config.name.trim().slice(0, 60),
-    b: config.bio.trim().slice(0, 200),
+    b: clampBio(config.bio.trim()),
     u: config.upiId.trim().slice(0, 80),
     a: config.avatarUrl.trim().slice(0, 8000) || undefined,
     av: config.avatar
@@ -768,7 +779,7 @@ export function decodeConfig(encoded: string | null): GiftConfig | null {
 
       return {
         name: String(raw.n ?? '').slice(0, 60),
-        bio: String(raw.b ?? '').slice(0, 200),
+        bio: clampBio(String(raw.b ?? '')),
         upiId: String(raw.u ?? '').trim(),
         avatarUrl: String(raw.a ?? ''),
         avatar: raw.av && typeof raw.av === 'object'
@@ -829,7 +840,7 @@ export function decodeConfig(encoded: string | null): GiftConfig | null {
       return {
         ...DEFAULT_CONFIG,
         name: String(raw.name).slice(0, 60),
-        bio: String(raw.bio ?? '').slice(0, 200),
+        bio: clampBio(String(raw.bio ?? '')),
         upiId: String(raw.upiId).trim(),
         theme: resolveThemeId(raw.theme),
         giftLabel: String(raw.giftLabel ?? 'Gift').slice(0, 20),

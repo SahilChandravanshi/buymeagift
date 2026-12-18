@@ -323,7 +323,7 @@ export function AvatarStudioModal({
               )}
             </div>
 
-            <div className="w-full max-w-[190px] md:max-w-none space-y-2.5">
+            <div className="w-full max-w-47.5 md:max-w-none space-y-2.5">
               {/* Frame Shape Selector (Circular vs Square using Widget Border Roundness) */}
               <div className="space-y-1">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-center opacity-75">

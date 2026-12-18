@@ -28,6 +28,7 @@ import { AvatarStudioModal } from '@/components/AvatarStudioModal'
 import {
   AVATAR_BG_COLORS,
   AvatarConfig,
+  clampBio,
   decodeConfig,
   DEFAULT_AVATAR,
   DEFAULT_CONFIG,
@@ -38,6 +39,8 @@ import {
   isValidUpiId,
   DEFAULT_RADIUS,
   EMOJI_CATEGORIES,
+  MAX_BIO_CHARS,
+  MAX_BIO_LINES,
   MAX_RADIUS,
   MAX_SHOWCASE_DESC_CHARS,
   MAX_SHOWCASE_DESC_WORDS,
@@ -587,15 +590,39 @@ export function BuilderPage() {
               )}
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1 opacity-80">
-                  Short Bio
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider opacity-80">
+                    Short Bio{' '}
+                    <span className="normal-case font-normal opacity-60">
+                      (max {MAX_BIO_LINES} lines)
+                    </span>
+                  </label>
+                  <span
+                    className="text-[10px] font-mono"
+                    style={{
+                      color:
+                        config.bio.length >= MAX_BIO_CHARS
+                          ? '#ef4444'
+                          : 'var(--text-secondary)',
+                    }}
+                  >
+                    {config.bio.length}/{MAX_BIO_CHARS}
+                  </span>
+                </div>
                 <textarea
-                  rows={2}
+                  rows={3}
+                  maxLength={MAX_BIO_CHARS}
                   value={config.bio}
-                  onChange={(e) => setConfig({ ...config, bio: e.target.value })}
-                  placeholder="Optional short bio..."
-                  className="w-full px-2.5 py-1.5 rounded-lg text-xs outline-none resize-none"
+                  onChange={(e) =>
+                    setConfig({ ...config, bio: clampBio(e.target.value) })
+                  }
+                  onInput={(e) => {
+                    const el = e.currentTarget
+                    el.style.height = 'auto'
+                    el.style.height = `${el.scrollHeight}px`
+                  }}
+                  placeholder="Optional short bio (max 3 lines)..."
+                  className="w-full px-2.5 py-1.5 rounded-lg text-xs leading-relaxed outline-none resize-none overflow-hidden"
                   style={{
                     backgroundColor: 'var(--bg-input)',
                     border: '1px solid var(--border-color)',
@@ -834,7 +861,7 @@ export function BuilderPage() {
                   )}
 
                   {/* Scrollable Projects Area (shows up to ~5 projects before scrolling) */}
-                  <div className="max-h-[960px] overflow-y-auto pr-1 space-y-2.5">
+                  <div className="max-h-240 overflow-y-auto pr-1 space-y-2.5">
                   {filteredShowcaseEntries.length === 0 && showcaseSearch.trim() ? (
                     <div
                       className="py-6 text-center text-xs rounded-xl"
@@ -1113,7 +1140,7 @@ export function BuilderPage() {
                             title="Choose from full emoji pack"
                             className={`${
                               isLastOddMobile ? 'w-14 text-3xl' : 'w-11 text-2xl'
-                            } min-h-[54px] rounded-lg flex items-center justify-center cursor-pointer shrink-0 transition-transform active:scale-95`}
+                            } min-h-13.5 rounded-lg flex items-center justify-center cursor-pointer shrink-0 transition-transform active:scale-95`}
                             style={{
                               backgroundColor: 'var(--bg-card)',
                               border: '1px solid var(--border-color)',
@@ -1665,7 +1692,7 @@ export function BuilderPage() {
           </div>
 
           {/* Right: Sticky Balanced Live Preview */}
-          <div className="lg:col-span-5 lg:sticky lg:top-20 w-full max-w-[460px] mx-auto lg:ml-auto lg:mr-0">
+          <div className="lg:col-span-5 lg:sticky lg:top-20 w-full max-w-115 mx-auto lg:ml-auto lg:mr-0">
             <div className="flex items-center justify-between gap-2 mb-2 px-1">
               <span
                 className="text-[11px] font-semibold uppercase tracking-wider"

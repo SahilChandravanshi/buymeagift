@@ -14,6 +14,8 @@ export function Navbar({ compactPreviewUrl, creatorPreviewUrl }: NavbarProps) {
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const themeListRef = useRef<HTMLDivElement>(null)
+  const activeThemeBtnRef = useRef<HTMLButtonElement>(null)
 
   const activeThemeObj = THEMES.find((t) => t.id === theme) ?? THEMES[0]
   const isBuilder = location.pathname === '/builder'
@@ -35,6 +37,24 @@ export function Navbar({ compactPreviewUrl, creatorPreviewUrl }: NavbarProps) {
       document.removeEventListener('keydown', handleEscape)
     }
   }, [])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const raf = requestAnimationFrame(() => {
+      const listEl = themeListRef.current
+      const activeEl = activeThemeBtnRef.current
+      if (!listEl || !activeEl) return
+      const listRect = listEl.getBoundingClientRect()
+      const activeRect = activeEl.getBoundingClientRect()
+      const offsetWithinList = activeRect.top - listRect.top + listEl.scrollTop
+      listEl.scrollTop = Math.max(
+        0,
+        offsetWithinList - listEl.clientHeight / 2 + activeEl.offsetHeight / 2
+      )
+      activeEl.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(raf)
+  }, [menuOpen, theme])
 
   return (
     <header
@@ -69,17 +89,18 @@ export function Navbar({ compactPreviewUrl, creatorPreviewUrl }: NavbarProps) {
             </span>
           </div>
         </Link>
-{isLanding && (
+
+        {isLanding && (
           <nav
             aria-label="Landing page sections"
             className="hidden lg:flex items-center gap-6 text-xs sm:text-sm font-medium"
             style={{ color: 'var(--text-secondary)' }}
           >
-            <a href="#features" className="hover:opacity-100 opacity-85 transition-opacity">
-              Features
-            </a>
             <a href="#gift-ideas" className="hover:opacity-100 opacity-85 transition-opacity">
               Gift Ideas
+            </a>
+            <a href="#features" className="hover:opacity-100 opacity-85 transition-opacity">
+              Features
             </a>
             <a href="#themes" className="hover:opacity-100 opacity-85 transition-opacity">
               Themes
@@ -89,6 +110,7 @@ export function Navbar({ compactPreviewUrl, creatorPreviewUrl }: NavbarProps) {
             </a>
           </nav>
         )}
+
         <div className="flex items-center gap-2.5 sm:gap-3">
           {isBuilder && compactPreviewUrl && creatorPreviewUrl ? (
             <div className="flex items-center gap-1.5 sm:gap-2">
@@ -135,7 +157,7 @@ export function Navbar({ compactPreviewUrl, creatorPreviewUrl }: NavbarProps) {
             </Link>
           )}
 
-          {/* Top-Right DaisyUI-style 35-Theme Selector Menu */}
+          {/* Top-Right DaisyUI-style 29-Theme Selector Menu */}
           <div className="relative" ref={menuRef}>
             <button
               type="button"
@@ -185,22 +207,25 @@ export function Navbar({ compactPreviewUrl, creatorPreviewUrl }: NavbarProps) {
                   <span>Themes</span>
                   <span className="font-mono text-[10px] opacity-80">{THEMES.length} built-in</span>
                 </div>
-                <div className="max-h-96 overflow-y-auto pr-1 space-y-1">
+                <div ref={themeListRef} className="relative max-h-96 overflow-y-auto pr-1 space-y-1">
                   {THEMES.map((t) => {
                     const active = theme === t.id
                     return (
                       <button
                         key={t.id}
+                        ref={active ? activeThemeBtnRef : undefined}
                         type="button"
                         role="menuitem"
+                        aria-current={active ? 'true' : undefined}
                         onClick={() => {
                           setTheme(t.id)
                           setMenuOpen(false)
                         }}
-                        className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left transition-colors cursor-pointer"
+                        className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left transition-colors cursor-pointer outline-none focus-visible:ring-1"
                         style={{
                           backgroundColor: active ? 'var(--bg-muted)' : 'transparent',
                           color: 'var(--text-primary)',
+                          border: active ? '1px solid var(--border-color)' : '1px solid transparent',
                         }}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">

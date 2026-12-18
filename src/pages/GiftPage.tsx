@@ -16,6 +16,8 @@ export function GiftPage() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [mobileTab, setMobileTab] = useState<'support' | 'projects'>('support')
   const menuRef = useRef<HTMLDivElement>(null)
+  const themeListRef = useRef<HTMLDivElement>(null)
+  const activeThemeBtnRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     setActiveTheme(baseConfig.theme)
@@ -37,6 +39,24 @@ export function GiftPage() {
       document.removeEventListener('keydown', handleEscape)
     }
   }, [])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const raf = requestAnimationFrame(() => {
+      const listEl = themeListRef.current
+      const activeEl = activeThemeBtnRef.current
+      if (!listEl || !activeEl) return
+      const listRect = listEl.getBoundingClientRect()
+      const activeRect = activeEl.getBoundingClientRect()
+      const offsetWithinList = activeRect.top - listRect.top + listEl.scrollTop
+      listEl.scrollTop = Math.max(
+        0,
+        offsetWithinList - listEl.clientHeight / 2 + activeEl.offsetHeight / 2
+      )
+      activeEl.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(raf)
+  }, [menuOpen, activeTheme])
 
   const config = { ...baseConfig, theme: activeTheme }
   const isCreatorPage = config.layout === 'creator'
@@ -98,22 +118,25 @@ export function GiftPage() {
                 <span>Themes</span>
                 <span className="font-mono text-[10px] opacity-80">{THEMES.length} built-in</span>
               </div>
-              <div className="max-h-80 overflow-y-auto pr-1 space-y-1">
+              <div ref={themeListRef} className="relative max-h-80 overflow-y-auto pr-1 space-y-1">
                 {THEMES.map((t) => {
                   const active = activeTheme === t.id
                   return (
                     <button
                       key={t.id}
+                      ref={active ? activeThemeBtnRef : undefined}
                       type="button"
                       role="menuitem"
+                      aria-current={active ? 'true' : undefined}
                       onClick={() => {
                         setActiveTheme(t.id)
                         setMenuOpen(false)
                       }}
-                      className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left transition-colors cursor-pointer"
+                      className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left transition-colors cursor-pointer outline-none focus-visible:ring-1"
                       style={{
                         backgroundColor: active ? 'var(--bg-muted)' : 'transparent',
                         color: 'var(--text-primary)',
+                        border: active ? '1px solid var(--border-color)' : '1px solid transparent',
                       }}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -183,7 +206,7 @@ export function GiftPage() {
               </div>
 
               {mobileTab === 'support' ? (
-                <div className="w-full max-w-[460px] mx-auto">
+                <div className="w-full max-w-115 mx-auto">
                   <GiftCard config={config} hideProfileExtras fullWidth />
                 </div>
               ) : config.showcase.length > 0 ? (
@@ -203,7 +226,7 @@ export function GiftPage() {
               <div className="lg:col-span-7">
                 <CreatorProfilePane config={config} section="all" />
               </div>
-              <div className="lg:col-span-5 lg:sticky lg:top-8 w-full max-w-[460px] mx-auto lg:ml-auto lg:mr-0">
+              <div className="lg:col-span-5 lg:sticky lg:top-8 w-full max-w-115 mx-auto lg:ml-auto lg:mr-0">
                 <GiftCard config={config} hideProfileExtras fullWidth />
               </div>
             </div>

@@ -214,7 +214,7 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
   return (
     <div
       data-theme={config.theme}
-      className={`relative w-full ${fullWidth ? '' : 'max-w-[460px] mx-auto'} transition-colors duration-200`}
+      className={`relative w-full ${fullWidth ? '' : 'max-w-115 mx-auto'} transition-colors duration-200`}
       style={{
         backgroundColor: 'var(--bg-card)',
         color: 'var(--text-primary)',
@@ -233,8 +233,8 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
         </div>
       ) : (
         <>
-      <div className={`flex items-center justify-between gap-3.5 ${config.bio ? 'mb-3.5' : 'mb-6'}`}>
-        <div className="flex items-center gap-3.5 min-w-0">
+      <div className="flex items-start justify-between gap-3.5 mb-5">
+        <div className="flex items-start gap-3.5 min-w-0 flex-1">
           {avatarMode === 'avatar' ? (
             <div
               className="h-16 w-16 shrink-0 overflow-hidden flex items-center justify-center transition-all"
@@ -271,16 +271,24 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
             </div>
           )}
 
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1 min-h-16 flex flex-col justify-center">
             <h2 className="font-bold text-lg sm:text-xl leading-snug tracking-tight truncate">
               {headerHeading}
             </h2>
+            {config.bio && (
+              <p
+                className="text-xs leading-relaxed mt-0.5 break-words whitespace-pre-line line-clamp-3"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                {config.bio}
+              </p>
+            )}
           </div>
         </div>
 
         {/* Social Proof Icons */}
         {socialItems.length > 0 && (
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-1 shrink-0 pt-1">
             {socialItems.map((s) => {
               const Icon = s.icon
               return (
@@ -303,12 +311,6 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
           </div>
         )}
       </div>
-
-      {config.bio && (
-        <p className="text-xs leading-relaxed mb-5" style={{ color: 'var(--text-secondary)' }}>
-          {config.bio}
-        </p>
-      )}
         </>
       )}
 
@@ -402,7 +404,7 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
                     {isTooltipOpen && (
                       <div
                         role="tooltip"
-                        className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-2 z-40 w-48 max-w-[220px] p-2.5 rounded-xl text-center shadow-lg"
+                        className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-2 z-40 w-48 max-w-55 p-2.5 rounded-xl text-center shadow-lg"
                         style={{
                           backgroundColor: 'var(--bg-card)',
                           color: 'var(--text-primary)',
