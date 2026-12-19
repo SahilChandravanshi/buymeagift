@@ -25,6 +25,7 @@ import {
   THEMES,
 } from '@/lib/config'
 import { CustomAvatar } from '@/components/CustomAvatar'
+import { GiftIcon } from '@/components/GiftIcon'
 
 interface GiftCardProps {
   config: GiftConfig
@@ -61,6 +62,7 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
   const [tooltipIdx, setTooltipIdx] = useState<number | null>(null)
   const [messageModalOpen, setMessageModalOpen] = useState(false)
   const qrWrapperRef = useRef<HTMLDivElement>(null)
+  const qrIconRef = useRef<HTMLSpanElement>(null)
   const longPressTimerRef = useRef<number | null>(null)
 
   const avatarMode = config.avatar?.mode ?? (config.avatarUrl ? 'photo' : 'initials')
@@ -108,6 +110,7 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
   const upiUri = buildUpiUri(config.upiId.trim() || 'yourname@upi', config.name.trim() || 'Your Name', activeAmount, note || defaultNote)
 
   const themeObj = THEMES.find((t) => t.id === config.theme) ?? THEMES[0]
+  const iconStyle = config.iconStyle ?? '3d'
   const cardRadius = Math.max(0, Math.min(28, config.borderRadius ?? 16))
   const innerRadius = Math.round(cardRadius * 0.65)
   const controlRadius = Math.round(cardRadius * 0.5)
@@ -166,41 +169,78 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
     const ctx = out.getContext('2d')
     if (!ctx) return
 
-    ctx.fillStyle = '#ffffff'
-    ctx.fillRect(0, 0, width, height)
-
-    ctx.strokeStyle = '#e4e4e7'
-    ctx.lineWidth = 4
-    ctx.strokeRect(8, 8, width - 16, height - 16)
-
-    ctx.fillStyle = '#18181b'
-    ctx.font = 'bold 20px Inter, sans-serif'
-    ctx.textAlign = 'center'
-    ctx.fillText(headerHeading.slice(0, 34), width / 2, 58)
-
-    ctx.fillStyle = '#52525b'
-    ctx.font = '500 15px Inter, sans-serif'
     const subtitle = isCustom
       ? `Custom ${giftLabelDisplay} • ₹${activeAmount}`
-      : `${activeTier?.icon ?? '🎁'} ${activeTier?.name ?? 'Gift'} • ₹${activeAmount}`
-    ctx.fillText(subtitle, width / 2, 86)
+      : `${activeTier?.name ?? 'Gift'} • ₹${activeAmount}`
 
-    const qrSize = 260
-    ctx.drawImage(qrCanvas, (width - qrSize) / 2, 114, qrSize, qrSize)
+    const finalize = (iconImg?: HTMLImageElement) => {
+      ctx.fillStyle = '#ffffff'
+      ctx.fillRect(0, 0, width, height)
 
-    ctx.fillStyle = '#18181b'
-    ctx.font = '600 16px monospace'
-    ctx.fillText(config.upiId || 'yourname@upi', width / 2, 415)
+      ctx.strokeStyle = '#e4e4e7'
+      ctx.lineWidth = 4
+      ctx.strokeRect(8, 8, width - 16, height - 16)
 
-    ctx.fillStyle = '#71717a'
-    ctx.font = '400 13px Inter, sans-serif'
-    ctx.fillText('Scan with GPay, PhonePe, Paytm or any UPI app', width / 2, 446)
-    ctx.fillText('Buy Me a Gift • 0% Fee Direct UPI', width / 2, 480)
+      ctx.fillStyle = '#18181b'
+      ctx.font = 'bold 20px Inter, sans-serif'
+      ctx.textAlign = 'center'
+      ctx.fillText(headerHeading.slice(0, 34), width / 2, 58)
 
-    const link = document.createElement('a')
-    link.href = out.toDataURL('image/png')
-    link.download = `upi-${displayName.toLowerCase().replace(/\s+/g, '-')}-${activeAmount}.png`
-    link.click()
+      ctx.fillStyle = '#52525b'
+      ctx.font = '500 15px Inter, sans-serif'
+      if (iconImg) {
+        const iconSize = 22
+        const gap = 7
+        const textWidth = ctx.measureText(subtitle).width
+        const startX = (width - (iconSize + gap + textWidth)) / 2
+        ctx.drawImage(iconImg, startX, 69, iconSize, iconSize)
+        ctx.textAlign = 'left'
+        ctx.fillText(subtitle, startX + iconSize + gap, 86)
+        ctx.textAlign = 'center'
+      } else {
+        ctx.fillText(subtitle, width / 2, 86)
+      }
+
+      const qrSize = 260
+      ctx.drawImage(qrCanvas, (width - qrSize) / 2, 114, qrSize, qrSize)
+
+      ctx.fillStyle = '#18181b'
+      ctx.font = '600 16px monospace'
+      ctx.fillText(config.upiId || 'yourname@upi', width / 2, 415)
+
+      ctx.fillStyle = '#71717a'
+      ctx.font = '400 13px Inter, sans-serif'
+      ctx.fillText('Scan with GPay, PhonePe, Paytm or any UPI app', width / 2, 446)
+      ctx.fillText('Buy Me a Gift • 0% Fee Direct UPI', width / 2, 480)
+
+      const link = document.createElement('a')
+      link.href = out.toDataURL('image/png')
+      link.download = `upi-${displayName.toLowerCase().replace(/\s+/g, '-')}-${activeAmount}.png`
+      link.click()
+    }
+
+    const svgEl = !isCustom ? qrIconRef.current?.querySelector('svg') : null
+    if (svgEl) {
+      try {
+        const serialized = new XMLSerializer().serializeToString(svgEl)
+        const blob = new Blob([serialized], { type: 'image/svg+xml;charset=utf-8' })
+        const url = URL.createObjectURL(blob)
+        const img = new Image()
+        img.onload = () => {
+          URL.revokeObjectURL(url)
+          finalize(img)
+        }
+        img.onerror = () => {
+          URL.revokeObjectURL(url)
+          finalize()
+        }
+        img.src = url
+        return
+      } catch {
+        // Fallback to text-only subtitle
+      }
+    }
+    finalize()
   }
 
   const socialItems = [
@@ -413,7 +453,7 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
                         }}
                       >
                         <div className="flex items-center justify-center gap-1.5 font-semibold text-xs">
-                          <span>{tier.icon || '🎁'}</span>
+                          <GiftIcon id={tier.icon} style={iconStyle} size={18} />
                           <span>{tier.name || 'Gift'}</span>
                           <span className="font-mono">• ₹{tier.amount}</span>
                         </div>
@@ -450,8 +490,13 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
                     >
                       {/* Top: Large full-height logo on left, Amount + Tagline on right */}
                       <div className="flex items-center gap-2.5 w-full min-w-0 flex-1">
-                        <span className="text-[2.35rem] leading-none select-none shrink-0 flex items-center justify-center">
-                          {tier.icon || '🎁'}
+                        <span className="shrink-0 flex items-center justify-center">
+                          <GiftIcon
+                            id={tier.icon}
+                            style={iconStyle}
+                            size={38}
+                            className="w-9 h-9 sm:w-10 sm:h-10"
+                          />
                         </span>
                         <div className="min-w-0 flex-1">
                           <div className="text-sm sm:text-base font-bold font-mono leading-tight tracking-tight truncate">
@@ -527,6 +572,9 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
 
           {/* QR Code Display + Clickable UPI ID */}
           <div className="flex flex-col items-center justify-center py-3 px-2 mb-4">
+            <span ref={qrIconRef} className="hidden" aria-hidden="true">
+              <GiftIcon id={activeTier?.icon} style={iconStyle} size={24} />
+            </span>
             <div ref={qrWrapperRef} className="bg-white p-2.5 rounded-xl shadow-xs">
               <QRCodeCanvas
                 value={upiUri}

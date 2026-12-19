@@ -28,6 +28,7 @@ import { QRCodeCanvas } from 'qrcode.react'
 import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
 import { CustomAvatar } from '@/components/CustomAvatar'
+import { GiftIcon } from '@/components/GiftIcon'
 import {
   DEFAULT_AVATAR,
   STARTER_PACKS,
@@ -64,11 +65,11 @@ const TRUST_ITEMS = [
 ]
 
 const GIFT_IDEAS = [
-  { icon: '🎁', name: 'Presents', tagline: 'Because you care', bg: 'rgba(251, 146, 160, 0.22)' },
-  { icon: '☕', name: 'Chai', tagline: 'For the chai lover', bg: 'rgba(253, 186, 116, 0.22)' },
-  { icon: '💎', name: 'Jewels', tagline: 'Keep growing!', bg: 'rgba(125, 211, 252, 0.24)' },
-  { icon: '💻', name: 'Dev Coffee', tagline: 'Fuel the code', bg: 'rgba(196, 181, 253, 0.24)' },
-  { icon: '❤️', name: 'Much Love', tagline: 'Just because', bg: 'rgba(253, 164, 175, 0.22)' },
+  { icon: 'gift-box', name: 'Presents', tagline: 'Because you care', bg: 'rgba(252, 165, 165, 0.18)' },
+  { icon: 'chai-cup', name: 'Chai', tagline: 'For the chai lover', bg: 'rgba(253, 186, 116, 0.18)' },
+  { icon: 'diamond', name: 'Jewels', tagline: 'Keep growing!', bg: 'rgba(147, 197, 253, 0.20)' },
+  { icon: 'dev-coffee', name: 'Dev Coffee', tagline: 'Fuel the code', bg: 'rgba(216, 180, 254, 0.18)' },
+  { icon: 'heart', name: 'Much Love', tagline: 'Just because', bg: 'rgba(251, 113, 133, 0.18)' },
 ]
 
 const FEATURES = [
@@ -119,7 +120,7 @@ const STEPS = [
     step: '01',
     icon: LayoutGrid,
     title: 'Pick a starter pack',
-    desc: 'Choose from 11 creator niches or customize your own.',
+    desc: 'Choose from 18 creator niches or customize your own.',
   },
   {
     step: '02',
@@ -143,6 +144,10 @@ const FAQS = [
   {
     q: 'Do I need KYC, bank details, or API keys?',
     a: 'No. Because there is no payment gateway or backend database, you only enter your UPI ID and choose your gift tiers.',
+  },
+  {
+    q: 'Can I switch between 3D and 2D gift illustrations?',
+    a: 'Yes. Every one of our 112 custom gift icons across 18 creator niches—including Chai, Jewels, Dev, Food, Travel, Tech, Comedy, Lifestyle, Finance, and Books—is built in both 3D Clay and 2D Flat styles. Toggle between them anytime in the Gift Ladder header, and your chosen style carries over to shared pages, embeds, and downloaded QR cards.',
   },
   {
     q: 'Can I use my own photo or create a custom avatar?',
@@ -328,7 +333,7 @@ export function LandingPage() {
                         }}
                       >
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="text-[1.7rem] leading-none shrink-0">{tier.icon}</span>
+                          <GiftIcon id={tier.icon} style="3d" size={30} className="w-7 h-7 sm:w-8 sm:h-8" />
                           <div className="min-w-0 flex-1">
                             <div className="text-xs sm:text-[13px] font-bold font-mono leading-tight truncate">
                               ₹{tier.amount}
@@ -553,10 +558,15 @@ export function LandingPage() {
                         idx === 4
                           ? 'w-28 h-28 shrink-0 sm:w-20 sm:h-20 sm:mb-3'
                           : 'w-full max-w-28 aspect-square shrink-0 mb-2.5 sm:w-20 sm:h-20 sm:max-w-none sm:aspect-auto sm:mb-3'
-                      } rounded-2xl flex items-center justify-center text-5xl sm:text-4xl`}
+                      } rounded-2xl flex items-center justify-center p-2`}
                       style={{ backgroundColor: gift.bg }}
                     >
-                      {gift.icon}
+                      <GiftIcon
+                        id={gift.icon}
+                        style="3d"
+                        size={64}
+                        className="w-18 h-18 sm:w-14 sm:h-14"
+                      />
                     </div>
                     <div className={idx === 4 ? 'min-w-0 sm:w-full' : 'min-w-0 w-full'}>
                       <h3 className="text-base sm:text-sm font-bold leading-tight whitespace-nowrap">

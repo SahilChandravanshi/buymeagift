@@ -25,6 +25,7 @@ import { GiftCard } from '@/components/GiftCard'
 import { CreatorProfilePane } from '@/components/CreatorProfilePane'
 import { CustomAvatar } from '@/components/CustomAvatar'
 import { AvatarStudioModal } from '@/components/AvatarStudioModal'
+import { GiftIcon } from '@/components/GiftIcon'
 import {
   AVATAR_BG_COLORS,
   AvatarConfig,
@@ -38,7 +39,6 @@ import {
   GiftTier,
   isValidUpiId,
   DEFAULT_RADIUS,
-  EMOJI_CATEGORIES,
   MAX_BIO_CHARS,
   MAX_BIO_LINES,
   MAX_RADIUS,
@@ -56,7 +56,7 @@ import {
   STARTER_PACKS,
   THEMES,
 } from '@/lib/config'
-import { ALL_EMOJIS } from '@/lib/emojis'
+import { ALL_GIFT_ICONS, DEFAULT_GIFT_ICON, GIFT_ICON_CATEGORIES, GiftIconStyle } from '@/lib/giftIcons'
 import { useTheme } from '@/context/ThemeContext'
 
 export function BuilderPage() {
@@ -68,6 +68,7 @@ export function BuilderPage() {
     avatarUrl: DEFAULT_CONFIG.avatarUrl,
     avatar: DEFAULT_CONFIG.avatar,
     borderRadius: DEFAULT_CONFIG.borderRadius,
+    iconStyle: DEFAULT_CONFIG.iconStyle,
     giftLabel: DEFAULT_CONFIG.giftLabel,
     thankYouMessage: DEFAULT_CONFIG.thankYouMessage,
     tiers: DEFAULT_CONFIG.tiers,
@@ -81,7 +82,7 @@ export function BuilderPage() {
   const [activePackId, setActivePackId] = useState<string>('gifts')
   const [avatarModalOpen, setAvatarModalOpen] = useState(false)
   const [openIconPickerIdx, setOpenIconPickerIdx] = useState<number | null>(null)
-  const [emojiSearch, setEmojiSearch] = useState('')
+  const [iconSearch, setIconSearch] = useState('')
   const [showcaseSearch, setShowcaseSearch] = useState('')
   const [activeTab, setActiveTab] = useState<'link' | 'embed' | 'floating'>('link')
   const [previewPane, setPreviewPane] = useState<'card' | 'left'>('card')
@@ -99,11 +100,17 @@ export function BuilderPage() {
     [config, theme]
   )
 
-  const searchedEmojis = useMemo(() => {
-    const q = emojiSearch.trim().toLowerCase()
+  const searchedIcons = useMemo(() => {
+    const q = iconSearch.trim().toLowerCase()
     if (!q) return []
-    return ALL_EMOJIS.filter((item) => item.n.includes(q) || item.e === q)
-  }, [emojiSearch])
+    return ALL_GIFT_ICONS.filter(
+      (item) =>
+        item.label.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.keywords.toLowerCase().includes(q) ||
+        item.id.includes(q)
+    )
+  }, [iconSearch])
 
   const compactEncoded = useMemo(
     () => encodeConfig({ ...fullConfig, layout: 'card' }),
@@ -121,7 +128,7 @@ export function BuilderPage() {
   const iframeSnippet = `<iframe src="${embedUrl}" width="460" height="720" style="border:none; border-radius:${config.borderRadius}px; max-width:100%;" loading="lazy"></iframe>`
 
   const floatingSnippet = `<!-- Buy Me a Gift Floating Button -->
-<button id="bmag-btn" onclick="document.getElementById('bmag-modal').style.display='flex'" style="position:fixed;bottom:20px;right:20px;z-index:9998;background:#18181b;color:#fff;border:none;border-radius:999px;padding:12px 18px;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.2);">🎁 Buy me a ${config.giftLabel || 'Gift'}</button>
+<button id="bmag-btn" onclick="document.getElementById('bmag-modal').style.display='flex'" style="position:fixed;bottom:20px;right:20px;z-index:9998;display:inline-flex;align-items:center;gap:8px;background:#18181b;color:#fff;border:none;border-radius:999px;padding:12px 18px;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>Buy me a ${config.giftLabel || 'Gift'}</button>
 <div id="bmag-modal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
   <iframe src="${embedUrl}" width="460" height="720" style="border:none;border-radius:${config.borderRadius}px;max-width:100%;max-height:92vh;background:transparent;"></iframe>
 </div>`
@@ -160,7 +167,7 @@ export function BuilderPage() {
         tiers: [
           ...prev.tiers,
           {
-            icon: '🎁',
+            icon: DEFAULT_GIFT_ICON,
             name: 'Special Gift',
             tagline: 'Extra appreciation',
             amount: Math.min(100000, nextAmt),
@@ -288,6 +295,7 @@ export function BuilderPage() {
       avatarUrl: parsed.avatarUrl,
       avatar: parsed.avatar ?? DEFAULT_AVATAR,
       borderRadius: parsed.borderRadius ?? DEFAULT_RADIUS,
+      iconStyle: parsed.iconStyle ?? '3d',
       giftLabel: parsed.giftLabel,
       thankYouMessage: parsed.thankYouMessage,
       tiers: parsed.tiers,
@@ -1066,7 +1074,7 @@ export function BuilderPage() {
                 boxShadow: 'var(--shadow-card)',
               }}
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-semibold flex items-center gap-1.5">
                     <Sparkles className="w-4 h-4 opacity-75" />
@@ -1076,6 +1084,40 @@ export function BuilderPage() {
                     Pick a 1-click starter pack or customize ({config.tiers.length}/{MAX_TIERS}{' '}
                     tiers, min {MIN_TIERS}).
                   </p>
+                </div>
+
+                {/* 3D Clay / 2D Flat Gift Illustration Style Toggle */}
+                <div
+                  className="inline-flex items-center p-0.5 rounded-lg shrink-0"
+                  role="group"
+                  aria-label="Gift illustration style"
+                  style={{
+                    backgroundColor: 'var(--bg-muted)',
+                    border: '1px solid var(--border-color)',
+                  }}
+                >
+                  {(
+                    [
+                      { id: '3d', label: '3D Clay' },
+                      { id: '2d', label: '2D Flat' },
+                    ] as { id: GiftIconStyle; label: string }[]
+                  ).map((opt) => {
+                    const active = config.iconStyle === opt.id
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setConfig((prev) => ({ ...prev, iconStyle: opt.id }))}
+                        className="px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                        style={{
+                          backgroundColor: active ? 'var(--accent)' : 'transparent',
+                          color: active ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                        }}
+                      >
+                        {opt.label}
+                      </button>
+                    )
+                  })}
                 </div>
               </div>
 
@@ -1095,14 +1137,14 @@ export function BuilderPage() {
                         key={pack.id}
                         type="button"
                         onClick={() => applyStarterPack(pack.id)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition-all cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-all cursor-pointer"
                         style={{
                           backgroundColor: active ? 'var(--accent)' : 'var(--bg-muted)',
                           color: active ? 'var(--accent-fg)' : 'var(--text-primary)',
                           border: `1px solid ${active ? 'var(--accent)' : 'var(--border-color)'}`,
                         }}
                       >
-                        <span>{pack.emoji}</span>
+                        <GiftIcon id={pack.icon} style={config.iconStyle} size={16} />
                         <span>{pack.label}</span>
                       </button>
                     )
@@ -1131,22 +1173,26 @@ export function BuilderPage() {
                       {/* Mobile Compact 2-Column Card Layout */}
                       <div className="sm:hidden flex flex-col h-full justify-between">
                         <div className="flex items-stretch gap-1.5">
-                          {/* Left: Full-height Emoji/Logo Trigger */}
+                          {/* Left: Full-height Custom Gift Icon Trigger */}
                           <button
                             type="button"
                             onClick={() =>
                               setOpenIconPickerIdx(openIconPickerIdx === idx ? null : idx)
                             }
-                            title="Choose from full emoji pack"
+                            title="Choose custom gift icon"
                             className={`${
-                              isLastOddMobile ? 'w-14 text-3xl' : 'w-11 text-2xl'
+                              isLastOddMobile ? 'w-14' : 'w-11'
                             } min-h-13.5 rounded-lg flex items-center justify-center cursor-pointer shrink-0 transition-transform active:scale-95`}
                             style={{
                               backgroundColor: 'var(--bg-card)',
                               border: '1px solid var(--border-color)',
                             }}
                           >
-                            {tier.icon || '🎁'}
+                            <GiftIcon
+                              id={tier.icon}
+                              style={config.iconStyle}
+                              size={isLastOddMobile ? 36 : 30}
+                            />
                           </button>
 
                           {/* Right: Editable Amount + Remove + Tagline */}
@@ -1246,14 +1292,14 @@ export function BuilderPage() {
                           onClick={() =>
                             setOpenIconPickerIdx(openIconPickerIdx === idx ? null : idx)
                           }
-                          title="Choose from full emoji pack"
-                          className="h-9 w-9 rounded-md flex items-center justify-center text-xl cursor-pointer shrink-0 transition-transform hover:scale-105"
+                          title="Choose custom gift icon"
+                          className="h-9 w-9 rounded-md flex items-center justify-center cursor-pointer shrink-0 transition-transform hover:scale-105"
                           style={{
                             backgroundColor: 'var(--bg-card)',
                             border: '1px solid var(--border-color)',
                           }}
                         >
-                          {tier.icon || '🎁'}
+                          <GiftIcon id={tier.icon} style={config.iconStyle} size={26} />
                         </button>
 
                         <input
@@ -1324,37 +1370,67 @@ export function BuilderPage() {
                         </button>
                       </div>
 
-                      {/* Shared Categorized Emoji Selector + Full All-Emoji Search Popover */}
+                      {/* Custom 3D / 2D Gift Illustration Picker Popover */}
                       {openIconPickerIdx === idx && (
                         <div
                           className={`absolute ${
                             isRightColMobile ? 'right-0 sm:left-0 sm:right-auto' : 'left-0'
-                          } top-18 sm:top-11 z-40 w-[min(20rem,calc(100vw-3rem))] sm:w-96 p-3 rounded-xl`}
+                          } top-18 sm:top-11 z-40 w-[min(21rem,calc(100vw-3rem))] sm:w-96 p-3 rounded-xl`}
                           style={{
                             backgroundColor: 'var(--bg-card)',
                             border: '1px solid var(--border-color)',
                             boxShadow: '0 16px 40px rgba(0,0,0,0.28)',
                           }}
                         >
-                          <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center justify-between gap-2 mb-2">
                             <span
-                              className="text-[11px] font-semibold uppercase tracking-wider"
+                              className="text-[11px] font-semibold uppercase tracking-wider truncate"
                               style={{ color: 'var(--text-secondary)' }}
                             >
-                              {emojiSearch.trim()
-                                ? `Search Results (${searchedEmojis.length})`
-                                : 'Choose Emoji'}
+                              {iconSearch.trim()
+                                ? `Search Results (${searchedIcons.length})`
+                                : `Gift Icons (${ALL_GIFT_ICONS.length})`}
                             </span>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setOpenIconPickerIdx(null)
-                                setEmojiSearch('')
-                              }}
-                              className="p-0.5 opacity-60 hover:opacity-100 cursor-pointer"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </button>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <div
+                                className="inline-flex items-center p-0.5 rounded-md"
+                                style={{
+                                  backgroundColor: 'var(--bg-muted)',
+                                  border: '1px solid var(--border-color)',
+                                }}
+                              >
+                                {(['3d', '2d'] as GiftIconStyle[]).map((st) => (
+                                  <button
+                                    key={st}
+                                    type="button"
+                                    onClick={() =>
+                                      setConfig((prev) => ({ ...prev, iconStyle: st }))
+                                    }
+                                    className="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase cursor-pointer"
+                                    style={{
+                                      backgroundColor:
+                                        config.iconStyle === st ? 'var(--accent)' : 'transparent',
+                                      color:
+                                        config.iconStyle === st
+                                          ? 'var(--accent-fg)'
+                                          : 'var(--text-secondary)',
+                                    }}
+                                  >
+                                    {st}
+                                  </button>
+                                ))}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenIconPickerIdx(null)
+                                  setIconSearch('')
+                                }}
+                                className="p-0.5 opacity-60 hover:opacity-100 cursor-pointer"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
                           </div>
 
                           <div
@@ -1367,16 +1443,16 @@ export function BuilderPage() {
                             <Search className="w-3.5 h-3.5 shrink-0 opacity-60" />
                             <input
                               type="text"
-                              value={emojiSearch}
-                              onChange={(e) => setEmojiSearch(e.target.value)}
-                              placeholder="Search any emoji (chai, gem, rocket, gym...)"
+                              value={iconSearch}
+                              onChange={(e) => setIconSearch(e.target.value)}
+                              placeholder="Search gifts (chai, gem, bull, perfume, book...)"
                               className="w-full bg-transparent text-xs outline-none"
                               style={{ color: 'var(--text-primary)' }}
                             />
-                            {emojiSearch && (
+                            {iconSearch && (
                               <button
                                 type="button"
-                                onClick={() => setEmojiSearch('')}
+                                onClick={() => setIconSearch('')}
                                 className="opacity-60 hover:opacity-100 cursor-pointer"
                               >
                                 <X className="w-3 h-3" />
@@ -1384,27 +1460,37 @@ export function BuilderPage() {
                             )}
                           </div>
 
-                          <div className="max-h-60 overflow-y-auto pr-1 space-y-3">
-                            {emojiSearch.trim() ? (
-                              searchedEmojis.length > 0 ? (
-                                <div className="grid grid-cols-8 gap-1">
-                                  {searchedEmojis.map((item, eIdx) => (
+                          <div className="max-h-64 overflow-y-auto pr-1 space-y-3">
+                            {iconSearch.trim() ? (
+                              searchedIcons.length > 0 ? (
+                                <div className="grid grid-cols-6 gap-1.5">
+                                  {searchedIcons.map((item) => (
                                     <button
-                                      key={`${item.e}-${eIdx}`}
+                                      key={item.id}
                                       type="button"
-                                      title={item.n}
+                                      title={`${item.label} (${item.category})`}
                                       onClick={() => {
-                                        updateTier(idx, { icon: item.e })
+                                        updateTier(idx, { icon: item.id })
                                         setOpenIconPickerIdx(null)
-                                        setEmojiSearch('')
+                                        setIconSearch('')
                                       }}
-                                      className="h-8 w-8 rounded-md flex items-center justify-center text-lg hover:scale-115 transition-transform cursor-pointer"
+                                      className="h-11 rounded-lg flex items-center justify-center hover:scale-110 transition-transform cursor-pointer"
                                       style={{
                                         backgroundColor:
-                                          tier.icon === item.e ? 'var(--bg-muted)' : 'transparent',
+                                          tier.icon === item.id
+                                            ? 'var(--bg-muted)'
+                                            : 'transparent',
+                                        border:
+                                          tier.icon === item.id
+                                            ? '1px solid var(--accent)'
+                                            : '1px solid transparent',
                                       }}
                                     >
-                                      {item.e}
+                                      <GiftIcon
+                                        id={item.id}
+                                        style={config.iconStyle}
+                                        size={30}
+                                      />
                                     </button>
                                   ))}
                                 </div>
@@ -1413,35 +1499,46 @@ export function BuilderPage() {
                                   className="py-6 text-center text-xs"
                                   style={{ color: 'var(--text-secondary)' }}
                                 >
-                                  No matching emojis found.
+                                  No matching gift icons found.
                                 </div>
                               )
                             ) : (
-                              EMOJI_CATEGORIES.map((cat) => (
-                                <div key={cat.label}>
+                              GIFT_ICON_CATEGORIES.map((cat) => (
+                                <div key={cat.id}>
                                   <div
-                                    className="text-[10px] font-semibold uppercase tracking-wider mb-1 px-0.5"
+                                    className="text-[10px] font-semibold uppercase tracking-wider mb-1.5 px-0.5"
                                     style={{ color: 'var(--text-secondary)' }}
                                   >
                                     {cat.label}
                                   </div>
-                                  <div className="grid grid-cols-8 gap-1">
-                                    {cat.emojis.map((emoji) => (
+                                  <div className="grid grid-cols-6 gap-1.5">
+                                    {cat.icons.map((item) => (
                                       <button
-                                        key={emoji}
+                                        key={item.id}
                                         type="button"
+                                        title={item.label}
                                         onClick={() => {
-                                          updateTier(idx, { icon: emoji })
+                                          updateTier(idx, { icon: item.id })
                                           setOpenIconPickerIdx(null)
-                                          setEmojiSearch('')
+                                          setIconSearch('')
                                         }}
-                                        className="h-8 w-8 rounded-md flex items-center justify-center text-lg hover:scale-115 transition-transform cursor-pointer"
+                                        className="h-11 rounded-lg flex items-center justify-center hover:scale-110 transition-transform cursor-pointer"
                                         style={{
                                           backgroundColor:
-                                            tier.icon === emoji ? 'var(--bg-muted)' : 'transparent',
+                                            tier.icon === item.id
+                                              ? 'var(--bg-muted)'
+                                              : 'transparent',
+                                          border:
+                                            tier.icon === item.id
+                                              ? '1px solid var(--accent)'
+                                              : '1px solid transparent',
                                         }}
                                       >
-                                        {emoji}
+                                        <GiftIcon
+                                          id={item.id}
+                                          style={config.iconStyle}
+                                          size={30}
+                                        />
                                       </button>
                                     ))}
                                   </div>

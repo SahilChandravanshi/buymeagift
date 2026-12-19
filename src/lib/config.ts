@@ -1,4 +1,5 @@
 import LZString from 'lz-string'
+import { DEFAULT_GIFT_ICON, GiftIconStyle, resolveGiftIconId } from '@/lib/giftIcons'
 
 export type ThemeId =
   | 'light' | 'dark' | 'cupcake' | 'bumblebee' | 'emerald' | 'corporate' | 'synthwave' | 'valentine' | 'halloween' | 'garden' | 'forest' | 'lofi' | 'pastel' | 'fantasy' | 'wireframe' | 'black' | 'luxury' | 'dracula' | 'cmyk' | 'autumn' | 'business' | 'night' | 'coffee' | 'winter' | 'dim' | 'nord' | 'sunset' | 'caramellatte' | 'silk'
@@ -351,6 +352,7 @@ export interface GiftConfig {
   avatar: AvatarConfig
   theme: ThemeId
   borderRadius: number
+  iconStyle: GiftIconStyle
   giftLabel: string
   thankYouMessage: string
   tiers: GiftTier[]
@@ -365,14 +367,9 @@ export interface StarterPack {
   id: string
   label: string
   niche: string
-  emoji: string
+  icon: string
   giftLabel: string
   tiers: GiftTier[]
-}
-
-export interface EmojiCategory {
-  label: string
-  emojis: string[]
 }
 
 export interface ThemeMeta {
@@ -440,230 +437,275 @@ export function resolveThemeId(value: string | null | undefined): ThemeId {
   return LEGACY_THEME_MAP[value] ?? 'light'
 }
 
-export const EMOJI_CATEGORIES: EmojiCategory[] = [
-  {
-    label: 'Gifts & Celebrations',
-    emojis: [
-      '🎁', '🎀', '💐', '🎈', '🎉', '🎊', '🪅', '🎂',
-      '🧁', '🍰', '🍫', '🍬', '🍭', '🌹', '🌻', '🪷',
-      '🧧', '💌', '🛍️', '🕯️',
-    ],
-  },
-  {
-    label: 'Chai, Coffee & Food',
-    emojis: [
-      '☕', '🍵', '🧋', '🫖', '🥛', '🧃', '🥤', '🍺',
-      '🍪', '🍩', '🥐', '🥯', '🍕', '🍔', '🍟', '🌮',
-      '🍜', '🍛', '🍱', '🥗', '🍦', '🍨', '🥪', '🍿',
-    ],
-  },
-  {
-    label: 'Jewels, Awards & VIP',
-    emojis: [
-      '💎', '👑', '🏆', '🥇', '🏅', '🎖️', '✨', '🌟',
-      '⭐', '💫', '🔥', '⚡', '🪙', '💰', '💸', '🔮',
-      '🧿', '🔱', '⚜️', '💠',
-    ],
-  },
-  {
-    label: 'Tech, Dev & Work',
-    emojis: [
-      '💻', '🖥️', '⌨️', '🖱️', '📱', '🚀', '🛸', '🤖',
-      '🐛', '🔧', '⚙️', '🛠️', '📡', '🔋', '💡', '🔌',
-      '📦', '🧠', '📅', '📈',
-    ],
-  },
-  {
-    label: 'Creative, Art & Books',
-    emojis: [
-      '🎨', '🖌️', '✏️', '✒️', '✍️', '📝', '📚', '📖',
-      '📓', '🗒️', '🖼️', '🎭', '🧶', '🪡', '📷', '📸',
-      '🎞️', '🎬', '🎥', '🪄',
-    ],
-  },
-  {
-    label: 'Gaming, Music & Fitness',
-    emojis: [
-      '🎮', '🕹️', '👾', '🎲', '♟️', '🎧', '🎙️', '🎸',
-      '🎹', '🥁', '🎺', '🎻', '💿', '🎵', '🏋️', '🏃',
-      '🚴', '🧘', '🥊', '⚽', '🏏', '🏀', '💧', '🥑',
-    ],
-  },
-  {
-    label: 'Hearts, Vibes & Nature',
-    emojis: [
-      '❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍',
-      '💖', '💝', '🙏', '👏', '🙌', '🤝', '🫶', '👍',
-      '😎', '🥳', '🤩', '😊', '🌈', '☀️', '🌙', '🍀',
-    ],
-  },
-]
-
-// All 11 1-Click Starter Packs pre-filled with all 6 progressive items by default
 export const STARTER_PACKS: StarterPack[] = [
   {
     id: 'gifts',
     label: 'Gifts & Presents',
     niche: 'All-Purpose',
-    emoji: '🎁',
+    icon: 'gift-box',
     giftLabel: 'Gift',
     tiers: [
-      { icon: '🎀', name: 'Small Token', tagline: 'Quick thanks', amount: 50 },
-      { icon: '🍫', name: 'Sweet Treat', tagline: 'Made my day', amount: 150 },
-      { icon: '🧁', name: 'Celebration Box', tagline: 'For great work', amount: 300 },
-      { icon: '🎁', name: 'Gift Box', tagline: 'Sweet support', amount: 500 },
-      { icon: '💐', name: 'Grand Present', tagline: 'Big gesture', amount: 1000 },
-      { icon: '👑', name: 'Royal Hamper', tagline: 'Ultimate patron', amount: 2500 },
+      { icon: 'ribbon-bow', name: 'Small Token', tagline: 'Quick thanks', amount: 50 },
+      { icon: 'chocolate', name: 'Sweet Treat', tagline: 'Made my day', amount: 150 },
+      { icon: 'cupcake', name: 'Celebration Box', tagline: 'For great work', amount: 300 },
+      { icon: 'gift-box', name: 'Gift Box', tagline: 'Sweet support', amount: 500 },
+      { icon: 'bouquet', name: 'Grand Present', tagline: 'Big gesture', amount: 1000 },
+      { icon: 'crown', name: 'Royal Hamper', tagline: 'Ultimate patron', amount: 2500 },
     ],
   },
   {
     id: 'chai',
     label: 'Chai & Snacks',
     niche: 'Classic Indian',
-    emoji: '🍵',
+    icon: 'chai-cup',
     giftLabel: 'Chai',
     tiers: [
-      { icon: '🍵', name: 'Cutting Chai', tagline: 'Small thanks', amount: 30 },
-      { icon: '🍪', name: 'Chai & Biscuit', tagline: 'Quick read', amount: 80 },
-      { icon: '🥪', name: 'Chai & Samosa', tagline: 'Evening fuel', amount: 150 },
-      { icon: '📅', name: 'Week of Chai', tagline: 'Keeps lights on', amount: 350 },
-      { icon: '🫖', name: 'Month of Chai', tagline: 'Makes my month', amount: 900 },
-      { icon: '🎁', name: 'Chai Patron', tagline: 'Endless brews', amount: 2000 },
+      { icon: 'cutting-chai', name: 'Cutting Chai', tagline: 'Small thanks', amount: 30 },
+      { icon: 'biscuit', name: 'Chai & Biscuit', tagline: 'Quick read', amount: 80 },
+      { icon: 'samosa', name: 'Chai & Samosa', tagline: 'Evening fuel', amount: 150 },
+      { icon: 'chai-cup', name: 'Week of Chai', tagline: 'Keeps lights on', amount: 350 },
+      { icon: 'teapot', name: 'Month of Chai', tagline: 'Makes my month', amount: 900 },
+      { icon: 'chai-hamper', name: 'Chai Patron', tagline: 'Endless brews', amount: 2000 },
     ],
   },
   {
     id: 'jewels',
     label: 'Jewels & Gems',
     niche: 'YouTube Style',
-    emoji: '💎',
+    icon: 'diamond',
     giftLabel: 'Jewel',
     tiers: [
-      { icon: '✨', name: 'Spark', tagline: 'Quick shoutout', amount: 49 },
-      { icon: '🌟', name: 'Starlight', tagline: 'Bright support', amount: 99 },
-      { icon: '💎', name: 'Sapphire', tagline: 'Big appreciation', amount: 199 },
-      { icon: '🔥', name: 'Ruby Flame', tagline: 'Super supporter', amount: 499 },
-      { icon: '👑', name: 'Crown', tagline: 'VIP legend tier', amount: 999 },
-      { icon: '🏆', name: 'Diamond Hall', tagline: 'Top patron badge', amount: 2499 },
+      { icon: 'sparkle', name: 'Spark', tagline: 'Quick shoutout', amount: 49 },
+      { icon: 'starlight', name: 'Starlight', tagline: 'Bright support', amount: 99 },
+      { icon: 'diamond', name: 'Sapphire', tagline: 'Big appreciation', amount: 199 },
+      { icon: 'ruby-flame', name: 'Ruby Flame', tagline: 'Super supporter', amount: 499 },
+      { icon: 'tiara', name: 'Royal Tiara', tagline: 'VIP legend tier', amount: 999 },
+      { icon: 'trophy', name: 'Diamond Hall', tagline: 'Top patron badge', amount: 2499 },
     ],
   },
   {
     id: 'dev',
     label: 'Dev & Open Source',
     niche: 'Developers',
-    emoji: '💻',
+    icon: 'dev-coffee',
     giftLabel: 'Coffee',
     tiers: [
-      { icon: '☕', name: 'Late Fuel', tagline: 'One commit', amount: 100 },
-      { icon: '🐛', name: 'Bug Squasher', tagline: 'Thanks for fix', amount: 250 },
-      { icon: '⚡', name: 'API Credits', tagline: 'Keeps tools fast', amount: 500 },
-      { icon: '🖥️', name: 'Server Bill', tagline: 'Monthly hosting', amount: 1000 },
-      { icon: '🚀', name: 'OSS Backer', tagline: 'Next release', amount: 2500 },
-      { icon: '🏆', name: 'Gold Sponsor', tagline: 'Core maintainer', amount: 5000 },
+      { icon: 'dev-coffee', name: 'Late Fuel', tagline: 'One commit', amount: 100 },
+      { icon: 'bug-fix', name: 'Bug Squasher', tagline: 'Thanks for fix', amount: 250 },
+      { icon: 'lightning', name: 'API Credits', tagline: 'Keeps tools fast', amount: 500 },
+      { icon: 'server', name: 'Server Bill', tagline: 'Monthly hosting', amount: 1000 },
+      { icon: 'rocket', name: 'OSS Backer', tagline: 'Next release', amount: 2500 },
+      { icon: 'gold-medal', name: 'Gold Sponsor', tagline: 'Core maintainer', amount: 5000 },
     ],
   },
   {
     id: 'writers',
     label: 'Writers & Bloggers',
     niche: 'Newsletters',
-    emoji: '✍️',
+    icon: 'fountain-pen',
     giftLabel: 'Book',
     tiers: [
-      { icon: '☕', name: 'Espresso', tagline: 'Enjoyed article', amount: 50 },
-      { icon: '📝', name: 'Bookmark', tagline: 'Saved for later', amount: 150 },
-      { icon: '✍️', name: 'Notebook', tagline: 'For deep research', amount: 300 },
-      { icon: '📖', name: 'Paperback', tagline: 'Weekly essays', amount: 500 },
-      { icon: '📚', name: 'Hardcover', tagline: 'Ad-free writing', amount: 1000 },
-      { icon: '🌟', name: 'Founding Reader', tagline: 'Supports a year', amount: 2500 },
+      { icon: 'espresso', name: 'Espresso', tagline: 'Enjoyed article', amount: 50 },
+      { icon: 'bookmark', name: 'Bookmark', tagline: 'Saved for later', amount: 150 },
+      { icon: 'notebook', name: 'Notebook', tagline: 'For deep research', amount: 300 },
+      { icon: 'fountain-pen', name: 'Ink Refill', tagline: 'Weekly essays', amount: 500 },
+      { icon: 'paperback', name: 'Hardcover', tagline: 'Ad-free writing', amount: 1000 },
+      { icon: 'quill', name: 'Founding Reader', tagline: 'Supports a year', amount: 2500 },
     ],
   },
   {
     id: 'artists',
     label: 'Artists & Designers',
     niche: 'Illustrators',
-    emoji: '🎨',
+    icon: 'palette',
     giftLabel: 'Sketch',
     tiers: [
-      { icon: '✏️', name: 'Pencil Pack', tagline: 'Love your style', amount: 75 },
-      { icon: '📓', name: 'Sketchpad', tagline: 'For new drafts', amount: 150 },
-      { icon: '🖌️', name: 'Fine Brushes', tagline: 'Detailed pieces', amount: 300 },
-      { icon: '🎨', name: 'Color Palette', tagline: 'Supports prints', amount: 600 },
-      { icon: '🖼️', name: 'Framed Print', tagline: 'Collector love', amount: 1500 },
-      { icon: '🏛️', name: 'Gallery Patron', tagline: 'Funds big series', amount: 3000 },
+      { icon: 'pencil', name: 'Pencil Pack', tagline: 'Love your style', amount: 75 },
+      { icon: 'sketchpad', name: 'Sketchpad', tagline: 'For new drafts', amount: 150 },
+      { icon: 'paintbrush', name: 'Fine Brushes', tagline: 'Detailed pieces', amount: 300 },
+      { icon: 'palette', name: 'Color Palette', tagline: 'Supports prints', amount: 600 },
+      { icon: 'framed-art', name: 'Framed Print', tagline: 'Collector love', amount: 1500 },
+      { icon: 'gallery', name: 'Gallery Patron', tagline: 'Funds big series', amount: 3000 },
     ],
   },
   {
     id: 'gamers',
     label: 'Gamers & Streamers',
     niche: 'Live Streams',
-    emoji: '🎮',
+    icon: 'gamepad',
     giftLabel: 'GG',
     tiers: [
-      { icon: '⚡', name: 'Energy Drink', tagline: 'GG nice clutch!', amount: 50 },
-      { icon: '🎮', name: 'Health Potion', tagline: 'Keep streaming', amount: 149 },
-      { icon: '👾', name: 'Extra Life', tagline: 'One more match', amount: 299 },
-      { icon: '🔥', name: 'MVP Drop', tagline: 'Insane gameplay', amount: 499 },
-      { icon: '🏆', name: 'Squad Carry', tagline: 'Top donor energy', amount: 999 },
-      { icon: '👑', name: 'Stream Legend', tagline: 'Hall of fame', amount: 2499 },
+      { icon: 'energy-can', name: 'Energy Drink', tagline: 'GG nice clutch!', amount: 50 },
+      { icon: 'potion', name: 'Health Potion', tagline: 'Keep streaming', amount: 149 },
+      { icon: 'gamepad', name: 'Extra Life', tagline: 'One more match', amount: 299 },
+      { icon: 'fire-badge', name: 'MVP Drop', tagline: 'Insane gameplay', amount: 499 },
+      { icon: 'shield', name: 'Squad Carry', tagline: 'Top donor energy', amount: 999 },
+      { icon: 'legend-cup', name: 'Stream Legend', tagline: 'Hall of fame', amount: 2499 },
     ],
   },
   {
     id: 'fitness',
     label: 'Fitness & Wellness',
     niche: 'Coaches',
-    emoji: '🏋️',
+    icon: 'dumbbell',
     giftLabel: 'Shake',
     tiers: [
-      { icon: '💧', name: 'Electrolytes', tagline: 'Workout tip', amount: 75 },
-      { icon: '🍌', name: 'Pre-Workout', tagline: 'Extra energy', amount: 150 },
-      { icon: '🥗', name: 'Clean Meal', tagline: 'Helpful guide', amount: 300 },
-      { icon: '🏋️', name: 'Protein Tub', tagline: 'Fueling gains', amount: 600 },
-      { icon: '🥊', name: 'Gear Upgrade', tagline: 'Next-level vids', amount: 1200 },
-      { icon: '🏆', name: 'Champion', tagline: 'Huge impact', amount: 2500 },
+      { icon: 'water-bottle', name: 'Electrolytes', tagline: 'Workout tip', amount: 75 },
+      { icon: 'banana', name: 'Pre-Workout', tagline: 'Extra energy', amount: 150 },
+      { icon: 'salad-bowl', name: 'Clean Meal', tagline: 'Helpful guide', amount: 300 },
+      { icon: 'dumbbell', name: 'Gym Fuel', tagline: 'Fueling gains', amount: 600 },
+      { icon: 'boxing-glove', name: 'Gear Upgrade', tagline: 'Next-level vids', amount: 1200 },
+      { icon: 'champion-belt', name: 'Champion', tagline: 'Huge impact', amount: 2500 },
     ],
   },
   {
     id: 'music',
     label: 'Music & Podcasts',
     niche: 'Audio Creators',
-    emoji: '🎙️',
+    icon: 'studio-mic',
     giftLabel: 'Track',
     tiers: [
-      { icon: '🎵', name: 'Single Track', tagline: 'Loved this tune', amount: 49 },
-      { icon: '🎧', name: 'Good Vibes', tagline: 'Great episode', amount: 149 },
-      { icon: '🎸', name: 'New Strings', tagline: 'Keep playing', amount: 299 },
-      { icon: '🎙️', name: 'Studio Hour', tagline: 'Crisp audio', amount: 599 },
-      { icon: '💿', name: 'Album Backer', tagline: 'Next EP fund', amount: 1499 },
-      { icon: '🌟', name: 'Exec Producer', tagline: 'Credit roll VIP', amount: 2999 },
+      { icon: 'music-note', name: 'Single Track', tagline: 'Loved this tune', amount: 49 },
+      { icon: 'headphones', name: 'Good Vibes', tagline: 'Great episode', amount: 149 },
+      { icon: 'guitar', name: 'New Strings', tagline: 'Keep playing', amount: 299 },
+      { icon: 'studio-mic', name: 'Studio Hour', tagline: 'Crisp audio', amount: 599 },
+      { icon: 'vinyl', name: 'Album Backer', tagline: 'Next EP fund', amount: 1499 },
+      { icon: 'gold-record', name: 'Exec Producer', tagline: 'Credit roll VIP', amount: 2999 },
     ],
   },
   {
     id: 'educators',
     label: 'Educators & Mentors',
     niche: 'Tutorials',
-    emoji: '🎓',
+    icon: 'grad-cap',
     giftLabel: 'Gift',
     tiers: [
-      { icon: '☕', name: 'Study Coffee', tagline: 'Helped me pass!', amount: 50 },
-      { icon: '🗒️', name: 'Cheat Sheet', tagline: 'Saved me hours', amount: 150 },
-      { icon: '📖', name: 'Reference Book', tagline: 'Clear lessons', amount: 300 },
-      { icon: '💡', name: 'Course Notes', tagline: 'Free education', amount: 500 },
-      { icon: '🎓', name: 'Mentor Thanks', tagline: 'Career help', amount: 1000 },
-      { icon: '🏆', name: 'Scholarship', tagline: 'Helps students', amount: 2500 },
+      { icon: 'coffee-mug', name: 'Study Coffee', tagline: 'Helped me pass!', amount: 50 },
+      { icon: 'cheat-sheet', name: 'Cheat Sheet', tagline: 'Saved me hours', amount: 150 },
+      { icon: 'open-book', name: 'Reference Book', tagline: 'Clear lessons', amount: 300 },
+      { icon: 'lightbulb', name: 'Course Notes', tagline: 'Free education', amount: 500 },
+      { icon: 'grad-cap', name: 'Mentor Thanks', tagline: 'Career help', amount: 1000 },
+      { icon: 'diploma', name: 'Scholarship', tagline: 'Helps students', amount: 2500 },
     ],
   },
   {
     id: 'photo',
     label: 'Photo & Film',
     niche: 'Visuals',
-    emoji: '📷',
+    icon: 'camera',
     giftLabel: 'Roll',
     tiers: [
-      { icon: '☕', name: 'Edit Coffee', tagline: 'Stunning shots!', amount: 75 },
-      { icon: '🎞️', name: 'Film Roll', tagline: 'Keep shooting', amount: 200 },
-      { icon: '🔋', name: 'Camera Battery', tagline: 'Longer shoots', amount: 400 },
-      { icon: '📷', name: 'Lens Filter', tagline: 'Travel vlogs', amount: 750 },
-      { icon: '🎬', name: 'Film Producer', tagline: 'Next short film', amount: 1500 },
-      { icon: '🌟', name: 'Director Cut', tagline: 'Major backer', amount: 3000 },
+      { icon: 'latte', name: 'Edit Latte', tagline: 'Stunning shots!', amount: 75 },
+      { icon: 'film-roll', name: 'Film Roll', tagline: 'Keep shooting', amount: 200 },
+      { icon: 'battery', name: 'Camera Battery', tagline: 'Longer shoots', amount: 400 },
+      { icon: 'camera', name: 'Lens Filter', tagline: 'Travel vlogs', amount: 750 },
+      { icon: 'clapperboard', name: 'Film Producer', tagline: 'Next short film', amount: 1500 },
+      { icon: 'director-star', name: 'Director Cut', tagline: 'Major backer', amount: 3000 },
+    ],
+  },
+  {
+    id: 'food',
+    label: 'Food & Cooking',
+    niche: 'Chefs & Recipes',
+    icon: 'masala-bowl',
+    giftLabel: 'Treat',
+    tiers: [
+      { icon: 'spice-jar', name: 'Spice Jar', tagline: 'Tasty recipe!', amount: 50 },
+      { icon: 'masala-bowl', name: 'Masala Bowl', tagline: 'Comfort food', amount: 150 },
+      { icon: 'mithai', name: 'Sweet Mithai', tagline: 'Festive vibes', amount: 300 },
+      { icon: 'chef-knife', name: 'Chef Knife', tagline: 'Kitchen pro', amount: 600 },
+      { icon: 'platter', name: 'Tasting Platter', tagline: 'Full spread', amount: 1200 },
+      { icon: 'chef-hat', name: 'Feast Sponsor', tagline: 'Master chef', amount: 2500 },
+    ],
+  },
+  {
+    id: 'travel',
+    label: 'Travel & Vlogs',
+    niche: 'Explorers',
+    icon: 'airplane',
+    giftLabel: 'Trip',
+    tiers: [
+      { icon: 'map-pin', name: 'Hidden Gem', tagline: 'Loved this spot', amount: 50 },
+      { icon: 'ticket', name: 'Train Ticket', tagline: 'Next stop!', amount: 150 },
+      { icon: 'compass', name: 'Road Guide', tagline: 'Great itinerary', amount: 300 },
+      { icon: 'tent', name: 'Camp Night', tagline: 'Under the stars', amount: 600 },
+      { icon: 'airplane', name: 'Flight Upgrade', tagline: 'Safe travels', amount: 1500 },
+      { icon: 'globe', name: 'Trip Backer', tagline: 'Next adventure', amount: 3000 },
+    ],
+  },
+  {
+    id: 'tech',
+    label: 'Tech & Gadgets',
+    niche: 'Reviewers',
+    icon: 'laptop',
+    giftLabel: 'Gear',
+    tiers: [
+      { icon: 'usb-plug', name: 'USB-C Cable', tagline: 'Honest review!', amount: 75 },
+      { icon: 'keycap', name: 'Custom Keycap', tagline: 'Clean desk setup', amount: 199 },
+      { icon: 'smartwatch', name: 'Wearable Tip', tagline: 'Saved me money', amount: 499 },
+      { icon: 'laptop', name: 'Test Bench', tagline: 'More comparisons', amount: 999 },
+      { icon: 'gpu', name: 'GPU Fund', tagline: 'Benchmark rigs', amount: 2499 },
+      { icon: 'chip', name: 'Lab Sponsor', tagline: 'Top hardware fan', amount: 4999 },
+    ],
+  },
+  {
+    id: 'comedy',
+    label: 'Comedy & Memes',
+    niche: 'Stand-up & Reels',
+    icon: 'laugh-badge',
+    giftLabel: 'Laugh',
+    tiers: [
+      { icon: 'laugh-badge', name: 'Laugh Tip', tagline: 'Made me LOL', amount: 49 },
+      { icon: 'popcorn', name: 'Popcorn Tub', tagline: 'Binge-worthy', amount: 149 },
+      { icon: 'stage-mic', name: 'Open Mic', tagline: 'Great set!', amount: 299 },
+      { icon: 'comedy-mask', name: 'Front Row', tagline: 'Best punchline', amount: 499 },
+      { icon: 'party-popper', name: 'Viral Hit', tagline: 'Shared with all', amount: 999 },
+      { icon: 'spotlight', name: 'Show Patron', tagline: 'Headliner energy', amount: 2499 },
+    ],
+  },
+  {
+    id: 'lifestyle',
+    label: 'Lifestyle & Style',
+    niche: 'Fashion & Scents',
+    icon: 'perfume',
+    giftLabel: 'Gift',
+    tiers: [
+      { icon: 'scent-mist', name: 'Scent Mist', tagline: 'Fresh pick!', amount: 99 },
+      { icon: 'sunglasses', name: 'Shades', tagline: 'Sharp styling', amount: 249 },
+      { icon: 'sneaker', name: 'Sneaker Drop', tagline: 'Clean fit!', amount: 499 },
+      { icon: 'perfume', name: 'Perfume Flacon', tagline: 'Great scent rec', amount: 999 },
+      { icon: 'shopping-bag', name: 'Wardrobe Pick', tagline: 'Next lookbook', amount: 1999 },
+      { icon: 'diamond-ring', name: 'Style Icon', tagline: 'Luxury supporter', amount: 3999 },
+    ],
+  },
+  {
+    id: 'finance',
+    label: 'Finance & Markets',
+    niche: 'Investing & Money',
+    icon: 'rupee-coin',
+    giftLabel: 'Tip',
+    tiers: [
+      { icon: 'rupee-coin', name: 'Rupee Coin', tagline: 'Helpful insight', amount: 51 },
+      { icon: 'piggy-bank', name: 'Piggy Bank', tagline: 'Smart saving tip', amount: 151 },
+      { icon: 'savings-jar', name: 'Savings Jar', tagline: 'Compounding win', amount: 501 },
+      { icon: 'candlestick', name: 'Chart Alpha', tagline: 'Great breakdown', amount: 1001 },
+      { icon: 'market-bull', name: 'Bull Statue', tagline: 'Top market view', amount: 2501 },
+      { icon: 'vault', name: 'Wealth Vault', tagline: 'Patron backer', amount: 5001 },
+    ],
+  },
+  {
+    id: 'books',
+    label: 'Books & Study',
+    niche: 'Readers & Notes',
+    icon: 'book-stack',
+    giftLabel: 'Book',
+    tiers: [
+      { icon: 'sticky-note', name: 'Sticky Note', tagline: 'Great summary!', amount: 49 },
+      { icon: 'highlighter', name: 'Highlighter', tagline: 'Key takeaways', amount: 149 },
+      { icon: 'reading-lamp', name: 'Reading Lamp', tagline: 'Late-night prep', amount: 299 },
+      { icon: 'book-stack', name: 'Book Stack', tagline: 'Next review pick', amount: 599 },
+      { icon: 'hourglass', name: 'Study Session', tagline: 'Focused grind', amount: 1199 },
+      { icon: 'owl-badge', name: 'Library Patron', tagline: 'Scholarly backer', amount: 2499 },
     ],
   },
 ]
@@ -676,6 +718,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
   avatar: DEFAULT_AVATAR,
   theme: 'light',
   borderRadius: DEFAULT_RADIUS,
+  iconStyle: '3d',
   giftLabel: 'Gift',
   thankYouMessage: 'Thank you so much for your support! It genuinely keeps me going.',
   tiers: STARTER_PACKS[0].tiers,
@@ -729,10 +772,11 @@ export function encodeConfig(config: GiftConfig): string {
       : undefined,
     th: config.theme,
     r: Math.max(MIN_RADIUS, Math.min(MAX_RADIUS, Math.round(config.borderRadius ?? DEFAULT_RADIUS))),
+    is: config.iconStyle === '2d' ? '2d' : undefined,
     gl: config.giftLabel.trim().slice(0, 20),
     ty: config.thankYouMessage.trim().slice(0, 160) || undefined,
     t: config.tiers.slice(0, MAX_TIERS).map((tier) => ({
-      i: tier.icon.trim().slice(0, 4) || '🎁',
+      i: resolveGiftIconId(tier.icon),
       n: tier.name.trim().slice(0, 28) || 'Gift',
       d: tier.tagline.trim().slice(0, 45),
       a: Math.max(1, Math.min(100000, Number(tier.amount) || 50)),
@@ -770,7 +814,7 @@ export function decodeConfig(encoded: string | null): GiftConfig | null {
     if (raw && typeof raw === 'object' && ('n' in raw || 'u' in raw || 't' in raw || 'th' in raw)) {
       const tiers: GiftTier[] = Array.isArray(raw.t)
         ? raw.t.slice(0, MAX_TIERS).map((item: { i?: string; n?: string; d?: string; a?: number }) => ({
-            icon: String(item.i ?? '🎁').slice(0, 4),
+            icon: resolveGiftIconId(typeof item.i === 'string' ? item.i : undefined),
             name: String(item.n ?? 'Gift').slice(0, 28),
             tagline: String(item.d ?? '').slice(0, 45),
             amount: Math.max(1, Math.min(100000, Number(item.a) || 50)),
@@ -812,6 +856,7 @@ export function decodeConfig(encoded: string | null): GiftConfig | null {
             : DEFAULT_AVATAR,
         theme: resolveThemeId(raw.th),
         borderRadius: typeof raw.r === 'number' ? Math.max(MIN_RADIUS, Math.min(MAX_RADIUS, Math.round(raw.r))) : DEFAULT_RADIUS,
+        iconStyle: (raw.is === '2d' ? '2d' : '3d') as GiftIconStyle,
         giftLabel: String(raw.gl ?? 'Gift').slice(0, 20),
         thankYouMessage: String(raw.ty ?? DEFAULT_CONFIG.thankYouMessage).slice(0, 160),
         tiers: tiers.length >= MIN_TIERS ? tiers : DEFAULT_CONFIG.tiers,
@@ -845,7 +890,7 @@ export function decodeConfig(encoded: string | null): GiftConfig | null {
         theme: resolveThemeId(raw.theme),
         giftLabel: String(raw.giftLabel ?? 'Gift').slice(0, 20),
         tiers: legacyAmounts.slice(0, MAX_TIERS).map((amt) => ({
-          icon: '🎁',
+          icon: DEFAULT_GIFT_ICON,
           name: `₹${amt} Gift`,
           tagline: 'Direct UPI support',
           amount: amt,
