@@ -25,19 +25,30 @@ export function GiftPage() {
         color: 'var(--text-primary)',
       }}
     >
-      {/* Minimal Top Bar with Official Light / Dark Mode Switch */}
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 flex items-center justify-between">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 opacity-85 hover:opacity-100 transition-opacity"
-        >
-          <BrandVisual variant="mark" size={26} />
-          <span className="text-xs font-bold tracking-tight">
-            Buy Me a <span style={{ color: 'var(--accent)' }}>Gift</span>
-          </span>
-        </Link>
-        <ThemeModeToggle />
-      </div>
+      {/* Unified Brand Header matching main website (Logo-only on mobile) */}
+      <header
+        className="sticky top-0 z-30 backdrop-blur-md transition-colors duration-200"
+        style={{
+          backgroundColor: 'var(--bg-header)',
+          borderBottom: '1px solid var(--border-color)',
+        }}
+      >
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <Link
+            to="/"
+            aria-label="Buy Me a Gift"
+            className="flex items-center gap-2 sm:gap-2.5 group shrink-0"
+          >
+            <div className="h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center transition-transform group-hover:scale-105 shrink-0">
+              <BrandVisual variant="mark" size={36} className="w-8 h-8 sm:w-9 sm:h-9" />
+            </div>
+            <span className="hidden sm:inline font-extrabold text-base tracking-tight whitespace-nowrap">
+              Buy Me a <span style={{ color: 'var(--accent)' }}>Gift</span>
+            </span>
+          </Link>
+          <ThemeModeToggle />
+        </div>
+      </header>
 
       <main
         className={`flex-1 flex flex-col w-full mx-auto px-4 sm:px-6 lg:px-8 ${
@@ -105,7 +116,7 @@ export function GiftPage() {
               <div className="lg:col-span-7">
                 <CreatorProfilePane config={config} section="all" />
               </div>
-              <div className="lg:col-span-5 lg:sticky lg:top-8 w-full max-w-115 mx-auto lg:ml-auto lg:mr-0">
+              <div className="lg:col-span-5 lg:sticky lg:top-20 w-full max-w-115 mx-auto lg:ml-auto lg:mr-0">
                 <GiftCard config={config} hideProfileExtras fullWidth />
               </div>
             </div>

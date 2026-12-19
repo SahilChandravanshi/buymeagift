@@ -133,7 +133,7 @@ export function BuilderPage() {
   const iframeSnippet = `<iframe src="${embedUrl}" width="460" height="720" style="border:none; border-radius:${config.borderRadius}px; max-width:100%;" loading="lazy"></iframe>`
 
   const floatingSnippet = `<!-- Buy Me a Gift Floating Button -->
-<button id="bmag-btn" onclick="document.getElementById('bmag-modal').style.display='flex'" style="position:fixed;bottom:20px;right:20px;z-index:9998;display:inline-flex;align-items:center;gap:8px;background:#18181b;color:#fff;border:none;border-radius:999px;padding:10px 18px 10px 13px;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.22);"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true" style="display:block;flex-shrink:0;"><path d="M47.2 16.8A21.5 21.5 0 1 0 53.4 33.5H45.5" fill="none" stroke="#ffffff" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 23.2c-3.6-5.6-9.2-4.4-7.6-.6 1 2.2 4.8 1.8 7.6 1.2z" fill="#f25c36"/><path d="M32 23.2c3.6-5.6 9.2-4.4 7.6-.6-1 2.2-4.8 1.8-7.6 1.2z" fill="#ff7348"/><rect x="20.2" y="23.8" width="9.8" height="5.4" rx="1.8" fill="#f25c36"/><rect x="34" y="23.8" width="9.8" height="5.4" rx="1.8" fill="#ff7348"/><rect x="21.6" y="30.8" width="8.4" height="12.6" rx="2" fill="#e84d27"/><rect x="34" y="30.8" width="8.4" height="12.6" rx="2" fill="#f25c36"/><rect x="30.8" y="23.8" width="2.4" height="19.6" rx="1.2" fill="#ffa07a"/></svg>Buy me a ${config.giftLabel || 'Gift'}</button>
+<button id="bmag-btn" onclick="document.getElementById('bmag-modal').style.display='flex'" style="position:fixed;bottom:20px;right:20px;z-index:9998;display:inline-flex;align-items:center;gap:8px;background:#18181b;color:#fff;border:none;border-radius:999px;padding:10px 18px 10px 13px;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.22);"><img src="${origin}/brand/logo.png" width="22" height="22" alt="" style="display:block;width:22px;height:22px;object-fit:contain;flex-shrink:0;" />Buy me a ${config.giftLabel || 'Gift'}</button>
 <div id="bmag-modal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
   <iframe src="${embedUrl}" width="460" height="720" style="border:none;border-radius:${config.borderRadius}px;max-width:100%;max-height:92vh;background:transparent;"></iframe>
 </div>`
@@ -346,17 +346,14 @@ export function BuilderPage() {
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {/* Compact Header + Edit Existing Link Toggle */}
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <BrandVisual variant="mark" size={38} className="hidden sm:inline-block" />
-            <div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
-                Customize your UPI gift page
-              </h1>
-              <p className="mt-0.5 text-xs sm:text-sm" style={{ color: 'var(--text-secondary)' }}>
-                Pick a starter pack, customize your gift ladder, and style embedded widgets under
-                Share &amp; Embed.
-              </p>
-            </div>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
+              Customize your UPI gift page
+            </h1>
+            <p className="mt-0.5 text-xs sm:text-sm" style={{ color: 'var(--text-secondary)' }}>
+              Pick a starter pack, customize your gift ladder, and style embedded widgets under
+              Share &amp; Embed.
+            </p>
           </div>
 
           <button

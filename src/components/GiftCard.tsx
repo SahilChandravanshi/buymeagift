@@ -121,7 +121,6 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
 
   const displayName = config.name.trim() || 'Your Name'
   const giftLabelDisplay = config.giftLabel.trim() || 'Gift'
-  const headerHeading = `Buy ${displayName} a ${giftLabelDisplay}`
 
   const initials = displayName
     .split(' ')
@@ -184,10 +183,24 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
       ctx.lineWidth = 4
       ctx.strokeRect(8, 8, width - 16, height - 16)
 
-      ctx.fillStyle = '#18181b'
-      ctx.font = 'bold 20px Inter, sans-serif'
+      const prefixText = `Buy ${displayName} a `
+      const maxChars = 34
+      const trimmedPrefix =
+        prefixText.length + giftLabelDisplay.length > maxChars
+          ? `Buy ${displayName.slice(0, Math.max(4, maxChars - 6 - giftLabelDisplay.length))}… a `
+          : prefixText
+      const accentHex = widgetThemeObj?.accent ?? '#f25c36'
+
+      ctx.font = '800 20px "Plus Jakarta Sans", Inter, sans-serif'
+      const prefixW = ctx.measureText(trimmedPrefix).width
+      const giftW = ctx.measureText(giftLabelDisplay).width
+      const headingStartX = (width - (prefixW + giftW)) / 2
+      ctx.textAlign = 'left'
+      ctx.fillStyle = '#141a29'
+      ctx.fillText(trimmedPrefix, headingStartX, 58)
+      ctx.fillStyle = accentHex
+      ctx.fillText(giftLabelDisplay, headingStartX + prefixW, 58)
       ctx.textAlign = 'center'
-      ctx.fillText(headerHeading.slice(0, 34), width / 2, 58)
 
       ctx.fillStyle = '#52525b'
       ctx.font = '500 15px Inter, sans-serif'
@@ -270,8 +283,9 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
       {/* Creator Header */}
       {hideProfileExtras ? (
         <div className="mb-5 text-center">
-          <h2 className="font-bold text-lg sm:text-xl leading-snug tracking-tight truncate">
-            {headerHeading}
+          <h2 className="font-extrabold text-lg sm:text-xl leading-snug tracking-tight truncate">
+            Buy {displayName} a{' '}
+            <span style={{ color: 'var(--accent)' }}>{giftLabelDisplay}</span>
           </h2>
         </div>
       ) : (
@@ -315,8 +329,9 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
           )}
 
           <div className="min-w-0 flex-1 min-h-16 flex flex-col justify-center">
-            <h2 className="font-bold text-lg sm:text-xl leading-snug tracking-tight truncate">
-              {headerHeading}
+            <h2 className="font-extrabold text-lg sm:text-xl leading-snug tracking-tight truncate">
+              Buy {displayName} a{' '}
+              <span style={{ color: 'var(--accent)' }}>{giftLabelDisplay}</span>
             </h2>
             {config.bio && (
               <p
@@ -620,7 +635,7 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
               className="flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold transition-opacity hover:opacity-90 cursor-pointer"
               style={{
                 borderRadius: `${controlRadius}px`,
-                backgroundColor: 'var(--accent)',
+                background: 'var(--accent-gradient, var(--accent))',
                 color: 'var(--accent-fg)',
               }}
             >
@@ -671,7 +686,7 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
         <span>100% Free • 0% Platform Fee • Direct UPI</span>
         {showAttribution && (
           <span className="inline-flex items-center gap-1.5 text-[10px] opacity-90 mt-0.5">
-            <BrandVisual variant="mark" size={18} />
+            <BrandVisual variant="mark" size={20} />
             <span>
               Buy Me a Gift • Developed by{' '}
             <a

@@ -74,41 +74,21 @@ export function BrandVisual({
     )
   }
 
-  // 4. Clean Theme-Adaptive G + Gift Monogram Mark (Navbar, Floating Button, Embeds, Builder Header)
+  // 4. Studio Gift Box Brand Logo Mark (Navbar, Footer, Floating Button, Embeds, Builder Header)
   if (variant === 'mark') {
-    const s = size ?? 34
+    const s = size ?? 36
     return (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 64 64"
+      <img
+        src="/brand/logo.webp"
+        alt={ariaLabel ?? ''}
+        aria-hidden={!ariaLabel}
         width={s}
         height={s}
-        aria-label={ariaLabel}
-        aria-hidden={!ariaLabel}
-        className={`inline-block shrink-0 select-none ${className}`.trim()}
-      >
-        <path
-          d="M 47.2 16.8 A 21.5 21.5 0 1 0 53.4 33.5 L 45.5 33.5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="6.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M 32 23.2 C 28.4 17.6, 22.8 18.8, 24.4 22.6 C 25.4 24.8, 29.2 24.4, 32 23.8 Z"
-          fill="#f25c36"
-        />
-        <path
-          d="M 32 23.2 C 35.6 17.6, 41.2 18.8, 39.6 22.6 C 38.6 24.8, 34.8 24.4, 32 23.8 Z"
-          fill="#ff7348"
-        />
-        <rect x="20.2" y="23.8" width="9.8" height="5.4" rx="1.8" fill="#f25c36" />
-        <rect x="34.0" y="23.8" width="9.8" height="5.4" rx="1.8" fill="#ff7348" />
-        <rect x="21.6" y="30.8" width="8.4" height="12.6" rx="2.0" fill="#e84d27" />
-        <rect x="34.0" y="30.8" width="8.4" height="12.6" rx="2.0" fill="#f25c36" />
-        <rect x="30.8" y="23.8" width="2.4" height="19.6" rx="1.2" fill="#ffa07a" opacity="0.92" />
-      </svg>
+        decoding="async"
+        draggable={false}
+        style={className.includes('w-') ? undefined : { width: `${s}px`, height: `${s}px` }}
+        className={`inline-block shrink-0 object-contain select-none pointer-events-none ${className}`.trim()}
+      />
     )
   }
 

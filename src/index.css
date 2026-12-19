@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 /* =====================================================================
    Official Buy Me a Gift Brand Identity (Light & Dark Modes)
    Warm Blush-Porcelain & Coral (Light) + Warm Obsidian Studio & Coral (Dark)
@@ -8,66 +13,90 @@
 :root,
 [data-theme="brand-light"] {
   color-scheme: light;
-  --bg-page: #fff8f4;
-  --bg-page-glow: radial-gradient(circle at 86% 6%, rgba(242, 92, 54, 0.08), transparent 36%), radial-gradient(circle at 6% 14%, rgba(255, 179, 142, 0.14), transparent 32%);
-  --bg-header: color-mix(in srgb, #fff8f4 88%, transparent);
+  --bg-page: #fff6f0;
+  --bg-page-glow:
+    radial-gradient(ellipse 64% 48% at 78% 12%, rgba(255, 168, 126, 0.24), transparent 64%),
+    radial-gradient(ellipse 46% 38% at 8% 8%, rgba(255, 198, 170, 0.28), transparent 60%),
+    radial-gradient(ellipse 52% 40% at 92% 72%, rgba(255, 184, 152, 0.16), transparent 62%);
+  --bg-header: rgba(255, 248, 244, 0.82);
   --bg-card: #ffffff;
-  --bg-muted: #f9efe9;
+  --bg-card-glass: rgba(255, 255, 255, 0.84);
+  --bg-tint-card: #fff0e7;
+  --bg-muted: #f9ece4;
   --bg-input: #fffaf7;
-  --text-primary: #171c28;
-  --text-secondary: #646063;
-  --border-color: #eedfd6;
+  --text-primary: #141a29;
+  --text-secondary: #5d5b66;
+  --border-color: #f0dfd5;
+  --border-accent: rgba(242, 92, 54, 0.24);
   --accent: #f25c36;
+  --accent-gradient: linear-gradient(135deg, #ff7e52 0%, #f2542d 100%);
   --accent-fg: #ffffff;
-  --accent-soft: rgba(242, 92, 54, 0.11);
+  --accent-soft: #ffede4;
   --secondary: #f25c36;
   --tile-active-bg: #fff0e8;
-  --tile-active-fg: #171c28;
+  --tile-active-fg: #141a29;
   --tile-active-divider: rgba(242, 92, 54, 0.24);
-  --cta-bg: radial-gradient(circle at 82% 22%, #242b3d 0%, #171c28 60%, #121621 100%);
-  --cta-border: rgba(255, 255, 255, 0.08);
+  --hero-pedestal: radial-gradient(ellipse at center, rgba(226, 124, 84, 0.22) 0%, rgba(242, 92, 54, 0.08) 48%, transparent 74%);
+  --hero-aura: radial-gradient(circle at 52% 48%, rgba(255, 166, 124, 0.36) 0%, rgba(242, 92, 54, 0.14) 44%, transparent 72%);
+  --cta-bg: radial-gradient(circle at 84% 50%, rgba(242, 92, 54, 0.22) 0%, transparent 46%), linear-gradient(135deg, #1b2236 0%, #121726 100%);
+  --cta-border: rgba(255, 255, 255, 0.1);
+  --decor-stroke: rgba(242, 92, 54, 0.18);
+  --decor-blob: rgba(255, 198, 168, 0.3);
   --success-bg: #15803d;
   --success-fg: #ffffff;
-  --qr-fg: #171c28;
-  --radius-card: 1rem;
-  --shadow-card: 0 6px 24px rgba(120, 62, 36, 0.055);
-  --shadow-accent: 0 8px 22px rgba(242, 92, 54, 0.28);
+  --qr-fg: #141a29;
+  --radius-card: 1.125rem;
+  --shadow-card: 0 10px 30px rgba(152, 74, 42, 0.065), 0 1px 3px rgba(152, 74, 42, 0.04);
+  --shadow-accent: 0 10px 26px rgba(242, 84, 45, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 [data-theme="brand-dark"] {
   color-scheme: dark;
-  --bg-page: #111318;
-  --bg-page-glow: radial-gradient(circle at 86% 6%, rgba(255, 106, 66, 0.11), transparent 38%), radial-gradient(circle at 8% 16%, rgba(242, 92, 54, 0.06), transparent 34%);
-  --bg-header: color-mix(in srgb, #111318 88%, transparent);
-  --bg-card: #191c24;
-  --bg-muted: #212530;
-  --bg-input: #14171f;
-  --text-primary: #f6f3ef;
-  --text-secondary: #9fa3b0;
-  --border-color: #2a2f3d;
-  --accent: #ff6a42;
+  --bg-page: #101218;
+  --bg-page-glow:
+    radial-gradient(ellipse 62% 46% at 78% 12%, rgba(255, 110, 68, 0.14), transparent 64%),
+    radial-gradient(ellipse 46% 36% at 8% 8%, rgba(242, 92, 54, 0.09), transparent 58%),
+    radial-gradient(ellipse 52% 42% at 92% 76%, rgba(255, 122, 82, 0.08), transparent 62%);
+  --bg-header: rgba(16, 18, 24, 0.84);
+  --bg-card: #181c26;
+  --bg-card-glass: rgba(24, 28, 38, 0.84);
+  --bg-tint-card: #1d212e;
+  --bg-muted: #212634;
+  --bg-input: #13161f;
+  --text-primary: #f7f4f0;
+  --text-secondary: #a2a7b8;
+  --border-color: #292f40;
+  --border-accent: rgba(255, 114, 74, 0.32);
+  --accent: #ff6b42;
+  --accent-gradient: linear-gradient(135deg, #ff8259 0%, #f25830 100%);
   --accent-fg: #ffffff;
-  --accent-soft: rgba(255, 106, 66, 0.15);
-  --secondary: #ff6a42;
-  --tile-active-bg: rgba(255, 106, 66, 0.14);
-  --tile-active-fg: #f6f3ef;
-  --tile-active-divider: rgba(255, 106, 66, 0.28);
-  --cta-bg: radial-gradient(circle at 82% 22%, #252a38 0%, #171a23 62%, #13161e 100%);
-  --cta-border: rgba(255, 255, 255, 0.09);
+  --accent-soft: rgba(255, 107, 66, 0.16);
+  --secondary: #ff6b42;
+  --tile-active-bg: rgba(255, 107, 66, 0.15);
+  --tile-active-fg: #f7f4f0;
+  --tile-active-divider: rgba(255, 107, 66, 0.3);
+  --hero-pedestal: radial-gradient(ellipse at center, rgba(255, 114, 74, 0.22) 0%, rgba(242, 92, 54, 0.07) 50%, transparent 74%);
+  --hero-aura: radial-gradient(circle at 52% 48%, rgba(255, 122, 78, 0.24) 0%, rgba(242, 92, 54, 0.1) 46%, transparent 72%);
+  --cta-bg: radial-gradient(circle at 84% 50%, rgba(255, 107, 66, 0.24) 0%, transparent 48%), linear-gradient(135deg, #1f2434 0%, #141824 100%);
+  --cta-border: rgba(255, 255, 255, 0.1);
+  --decor-stroke: rgba(255, 118, 78, 0.18);
+  --decor-blob: rgba(255, 110, 68, 0.08);
   --success-bg: #16a34a;
   --success-fg: #ffffff;
-  --qr-fg: #171c28;
-  --radius-card: 1rem;
-  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.36);
-  --shadow-accent: 0 8px 24px rgba(255, 106, 66, 0.32);
+  --qr-fg: #141a29;
+  --radius-card: 1.125rem;
+  --shadow-card: 0 12px 34px rgba(0, 0, 0, 0.42);
+  --shadow-accent: 0 10px 28px rgba(255, 107, 66, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 /* Reset brand-only tokens when rendering any of the 29 embedded widget themes */
 [data-theme]:not([data-theme^="brand-"]) {
+  --accent-gradient: var(--accent);
   --tile-active-bg: var(--accent);
   --tile-active-fg: var(--accent-fg);
   --tile-active-divider: rgba(255, 255, 255, 0.22);
   --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--bg-muted));
+  --border-accent: color-mix(in srgb, var(--accent) 26%, transparent);
   --shadow-accent: 0 6px 18px rgba(0, 0, 0, 0.14);
 }
 
@@ -659,7 +688,7 @@
   }
 
   body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: var(--bg-page);
     color: var(--text-primary);
     transition: background-color 0.2s ease, color 0.2s ease;
@@ -738,4 +767,33 @@
   .brand-bob {
     animation: none;
   }
+}
+
+.brand-nav-link {
+  position: relative;
+  padding: 0.25rem 0;
+  transition: color 0.18s ease, opacity 0.18s ease;
+}
+
+.brand-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.2s ease;
+}
+
+.brand-nav-link:hover {
+  color: var(--text-primary);
+  opacity: 1;
+}
+
+.brand-nav-link:hover::after {
+  transform: scaleX(1);
 }
