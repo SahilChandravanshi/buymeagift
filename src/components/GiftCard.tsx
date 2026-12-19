@@ -9,7 +9,6 @@ import {
   Gift,
   Github,
   Globe,
-  Heart,
   IndianRupee,
   Instagram,
   MessageSquare,
@@ -26,6 +25,7 @@ import {
 } from '@/lib/config'
 import { CustomAvatar } from '@/components/CustomAvatar'
 import { GiftIcon } from '@/components/GiftIcon'
+import { BrandVisual } from '@/components/BrandVisual'
 
 interface GiftCardProps {
   config: GiftConfig
@@ -377,14 +377,8 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
             ))}
           </div>
 
-          <div
-            className="h-12 w-12 rounded-full flex items-center justify-center mb-3"
-            style={{
-              backgroundColor: 'var(--accent)',
-              color: 'var(--accent-fg)',
-            }}
-          >
-            <Heart className="w-5 h-5 fill-current" />
+          <div className="mb-2 flex items-center justify-center">
+            <BrandVisual variant="celebrate" size={124} />
           </div>
           <h3 className="text-base font-bold mb-1">Thank you for the {giftLabelDisplay.toLowerCase()}!</h3>
           <p
@@ -667,8 +661,10 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
       >
         <span>100% Free • 0% Platform Fee • Direct UPI</span>
         {showAttribution && (
-          <span className="text-[10px] opacity-85">
-            Developed by{' '}
+          <span className="inline-flex items-center gap-1.5 text-[10px] opacity-90 mt-0.5">
+            <BrandVisual variant="mark" size={18} />
+            <span>
+              Buy Me a Gift • Developed by{' '}
             <a
               href="https://github.com/SahilChandravanshi/"
               target="_blank"
@@ -678,6 +674,7 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
             >
               Sahil Chandravanshi
             </a>
+            </span>
           </span>
         )}
       </div>

@@ -1,6 +1,6 @@
 # Buy Me a Gift (Free UPI Support Pages)
 
-A 100% free, zero-backend, UPI-only "Buy Me a Coffee" alternative with custom gift ladders (3–6 tiers), 19 niche 6-item starter packs, 118 bespoke dual-mode (3D Clay & 2D Flat) gift illustrations, 29 refined DaisyUI-inspired themes, and embeddable widgets.
+A 100% free, zero-backend, UPI-only "Buy Me a Coffee" alternative featuring studio-rendered gift box visuals (`public/brand/`), a minimal theme-adaptive `G` + gift monogram brand mark (Navbar, favicon, floating widget, and future-ready QR center badge), 19 niche 6-item starter packs, 118 dual-mode (3D Clay & 2D Flat) gift illustrations, 29 refined themes, and embeddable widgets.
 
 Developed by **Sahil Chandravanshi**. All rights reserved.
 

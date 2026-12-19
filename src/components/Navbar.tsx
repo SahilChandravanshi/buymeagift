@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Check, ExternalLink, Gift } from 'lucide-react'
+import { Check, ExternalLink } from 'lucide-react'
 import { THEMES } from '@/lib/config'
 import { useTheme } from '@/context/ThemeContext'
+import { BrandVisual } from '@/components/BrandVisual'
 
 interface NavbarProps {
   compactPreviewUrl?: string
@@ -66,14 +67,8 @@ export function Navbar({ compactPreviewUrl, creatorPreviewUrl }: NavbarProps) {
     >
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         <Link to="/" className="flex items-center gap-2.5 group shrink-0">
-          <div
-            className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105 shrink-0"
-            style={{
-              backgroundColor: 'var(--accent)',
-              color: 'var(--accent-fg)',
-            }}
-          >
-            <Gift className="w-4 h-4" />
+          <div className="h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center transition-transform group-hover:scale-105 shrink-0">
+            <BrandVisual variant="mark" size={34} className="w-8 h-8 sm:w-9 sm:h-9" />
           </div>
           <div className="flex items-center gap-2">
             <span className="font-semibold text-sm sm:text-base tracking-tight whitespace-nowrap">Buy Me a Gift</span>

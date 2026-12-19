@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowUpRight, Gift, Github, Globe, Instagram, Pin, Youtube } from 'lucide-react'
 import { AVATAR_BG_COLORS, DEFAULT_AVATAR, GiftConfig, normalizeUrl } from '@/lib/config'
 import { CustomAvatar } from '@/components/CustomAvatar'
+import { BrandVisual } from '@/components/BrandVisual'
 
 interface CreatorProfilePaneProps {
   config: GiftConfig
@@ -259,6 +260,16 @@ export function CreatorProfilePane({ config, section = 'all' }: CreatorProfilePa
               )
             })}
           </div>
+        </div>
+      )}
+
+      {showProjects && sortedShowcase.length === 0 && section === 'projects' && (
+        <div
+          className="py-8 flex flex-col items-center justify-center text-center text-xs"
+          style={{ color: 'var(--text-secondary)' }}
+        >
+          <BrandVisual variant="empty-projects" size={44} className="mb-2" />
+          <span>No projects added yet.</span>
         </div>
       )}
     </div>

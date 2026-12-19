@@ -1,19 +1,10 @@
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
-  ArrowUpRight,
-  CheckCircle2,
   ChevronDown,
-  Copy,
-  Download,
-  Gift,
-  Github,
-  Globe,
-  IndianRupee,
   Infinity as InfinityIcon,
   LayoutGrid,
   Link2,
-  MessageSquare,
   Palette,
   Percent,
   PlayCircle,
@@ -24,38 +15,10 @@ import {
   UserCircle2,
   Zap,
 } from 'lucide-react'
-import { QRCodeCanvas } from 'qrcode.react'
 import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
-import { CustomAvatar } from '@/components/CustomAvatar'
 import { GiftIcon } from '@/components/GiftIcon'
-import {
-  DEFAULT_AVATAR,
-  STARTER_PACKS,
-  THEMES,
-  type AvatarConfig,
-} from '@/lib/config'
-import { useTheme } from '@/context/ThemeContext'
-
-const HERO_MOCKUP_AVATAR: AvatarConfig = {
-  ...DEFAULT_AVATAR,
-  mode: 'avatar',
-  gender: 'male',
-  frameShape: 'circle',
-  hairStyle: 'shortWavy',
-  hairColor: 'black',
-  glasses: 'sunglasses',
-  clothingStyle: 'tshirt',
-  clothingColor: 'charcoal',
-  bgColor: 'bfdbfe',
-}
-
-const HERO_MOCKUP_TIERS = STARTER_PACKS[0].tiers
-const HERO_SELECTED_IDX = 1
-const HERO_SELECTED_TIER = HERO_MOCKUP_TIERS[HERO_SELECTED_IDX]
-const HERO_MOCKUP_UPI_URI = `upi://pay?pa=yourname@upi&pn=Sahil%20Chandravanshi&am=${HERO_SELECTED_TIER.amount}&cu=INR&tn=${encodeURIComponent(
-  `${HERO_SELECTED_TIER.name} for Sahil`
-)}`
+import { BrandVisual } from '@/components/BrandVisual'
 
 const TRUST_ITEMS = [
   { icon: Percent, label: 'No Platform Fees' },
@@ -180,9 +143,6 @@ const FAQS = [
 ]
 
 export function LandingPage() {
-  const { theme } = useTheme()
-  const activeThemeObj = THEMES.find((t) => t.id === theme) ?? THEMES[0]
-
   return (
     <div
       className="min-h-screen flex flex-col transition-colors duration-200 overflow-x-clip"
@@ -259,214 +219,22 @@ export function LandingPage() {
               </div>
             </div>
 
-            {/* Static Tilted Gift Card Mockup (bigger & matching real GiftCard layout) */}
-            <div className="lg:col-span-6 relative flex justify-center lg:justify-end">
-              {/* Soft ambient backdrop glow */}
+            {/* Hero Gift Box Showcase (Studio Gift Box + Handwritten Note Card) */}
+            <div className="lg:col-span-6 relative flex items-center justify-center lg:justify-end">
+              {/* Warm sunlit ambient backdrop aura */}
               <div
                 aria-hidden="true"
-                className="absolute -inset-4 sm:-inset-6 rounded-[48px] blur-2xl opacity-70 pointer-events-none"
+                className="absolute inset-2 sm:inset-6 rounded-full blur-3xl opacity-75 pointer-events-none"
                 style={{
                   background:
-                    'radial-gradient(circle at 58% 45%, color-mix(in srgb, var(--secondary) 24%, transparent), transparent 72%)',
+                    'radial-gradient(circle at 50% 50%, rgba(242, 92, 54, 0.22), rgba(255, 179, 142, 0.16) 46%, transparent 74%)',
                 }}
               />
-
-              <div
-                aria-label="Static preview of a Buy Me a Gift UPI card"
-                className="relative w-full max-w-107.5 sm:max-w-112 rounded-[22px] p-4 sm:p-5 transform lg:rotate-2 pointer-events-none select-none"
-                style={{
-                  backgroundColor: 'var(--bg-card)',
-                  color: 'var(--text-primary)',
-                  border: '1px solid var(--border-color)',
-                  boxShadow: '0 24px 60px rgba(0, 0, 0, 0.14)',
-                }}
-              >
-                {/* Card Header: Avatar + Heading & Bio on right + Mini Social Icons */}
-                <div className="flex items-start justify-between gap-3 mb-3.5">
-                  <div className="flex items-start gap-3 min-w-0 flex-1">
-                    <div
-                      className="h-14 w-14 rounded-full overflow-hidden shrink-0 flex items-center justify-center"
-                      style={{ border: '1px solid var(--border-color)' }}
-                    >
-                      <CustomAvatar avatar={HERO_MOCKUP_AVATAR} size={56} className="w-full h-full" />
-                    </div>
-                    <div className="min-w-0 flex-1 min-h-14 flex flex-col justify-center">
-                      <div className="font-bold text-base sm:text-lg leading-snug tracking-tight truncate">
-                        Buy Sahil a Gift
-                      </div>
-                      <p
-                        className="text-[11px] leading-snug mt-0.5 line-clamp-2"
-                        style={{ color: 'var(--text-secondary)' }}
-                      >
-                        Building open-source tools &amp; sharing guides.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1 shrink-0 pt-1">
-                    <span
-                      className="p-1.5 rounded-lg opacity-75"
-                      style={{ backgroundColor: 'var(--bg-muted)', color: 'var(--text-primary)' }}
-                    >
-                      <Github className="w-3.5 h-3.5" />
-                    </span>
-                    <span
-                      className="p-1.5 rounded-lg opacity-75"
-                      style={{ backgroundColor: 'var(--bg-muted)', color: 'var(--text-primary)' }}
-                    >
-                      <Globe className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
-                </div>
-
-                {/* 3x2 Gift Ladder Grid matching GiftCard.tsx */}
-                <div className="grid grid-cols-3 gap-2 mb-2.5">
-                  {HERO_MOCKUP_TIERS.map((tier, idx) => {
-                    const isSelected = idx === HERO_SELECTED_IDX
-                    return (
-                      <div
-                        key={tier.name}
-                        className="flex flex-col justify-between p-2 text-left rounded-[11px]"
-                        style={{
-                          backgroundColor: isSelected ? 'var(--accent)' : 'var(--bg-muted)',
-                          color: isSelected ? 'var(--accent-fg)' : 'var(--text-primary)',
-                          border: `1.5px solid ${isSelected ? 'var(--accent)' : 'var(--border-color)'}`,
-                        }}
-                      >
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <GiftIcon id={tier.icon} style="3d" size={30} className="w-7 h-7 sm:w-8 sm:h-8" />
-                          <div className="min-w-0 flex-1">
-                            <div className="text-xs sm:text-[13px] font-bold font-mono leading-tight truncate">
-                              ₹{tier.amount}
-                            </div>
-                            <div
-                              className="text-[9.5px] leading-tight line-clamp-1 mt-0.5"
-                              style={{ opacity: isSelected ? 0.85 : 0.72 }}
-                            >
-                              {tier.tagline}
-                            </div>
-                          </div>
-                        </div>
-                        <div
-                          className="mt-1.5 pt-1 text-[10px] font-semibold leading-tight truncate text-center"
-                          style={{
-                            borderTop: `1px solid ${
-                              isSelected ? 'rgba(255,255,255,0.22)' : 'var(--border-color)'
-                            }`,
-                          }}
-                        >
-                          {tier.name}
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-
-                {/* Custom ₹ + Add message (optional) row */}
-                <div className="grid grid-cols-2 gap-2 mb-2.5">
-                  <div
-                    className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] rounded-lg"
-                    style={{
-                      backgroundColor: 'var(--bg-input)',
-                      border: '1px solid var(--border-color)',
-                      color: 'var(--text-secondary)',
-                    }}
-                  >
-                    <IndianRupee className="w-3 h-3 shrink-0 opacity-65" />
-                    <span className="truncate">Custom ₹</span>
-                  </div>
-                  <div
-                    className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] rounded-lg"
-                    style={{
-                      backgroundColor: 'var(--bg-input)',
-                      border: '1px solid var(--border-color)',
-                      color: 'var(--text-secondary)',
-                    }}
-                  >
-                    <MessageSquare className="w-3 h-3 shrink-0 opacity-65" />
-                    <span className="truncate">Add message</span>
-                  </div>
-                </div>
-
-                {/* Borderless QR Code Section */}
-                <div className="flex flex-col items-center justify-center py-1.5 mb-2.5">
-                  <div className="bg-white p-2 rounded-xl shadow-xs">
-                    <QRCodeCanvas
-                      value={HERO_MOCKUP_UPI_URI}
-                      size={128}
-                      fgColor={activeThemeObj.qrFg}
-                      bgColor="#ffffff"
-                      level="M"
-                      includeMargin={false}
-                    />
-                  </div>
-                  <div
-                    className="mt-2.5 inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-mono font-medium"
-                    style={{
-                      backgroundColor: 'var(--bg-muted)',
-                      color: 'var(--text-primary)',
-                      border: '1px solid var(--border-color)',
-                    }}
-                  >
-                    <span>yourname@upi</span>
-                    <ArrowUpRight className="w-3 h-3 opacity-65" />
-                  </div>
-                  <p
-                    className="text-[10px] mt-1.5 text-center font-medium"
-                    style={{ color: 'var(--text-secondary)' }}
-                  >
-                    Scan or tap UPI ID to pay via any UPI app •{' '}
-                    <strong style={{ color: 'var(--text-primary)' }}>
-                      ₹{HERO_SELECTED_TIER.amount}
-                    </strong>
-                  </p>
-                </div>
-
-                {/* Action Buttons */}
-                <div className="grid grid-cols-2 gap-2 mb-2">
-                  <div
-                    className="flex items-center justify-center gap-1.5 py-2 px-3 text-[11px] font-semibold rounded-lg"
-                    style={{
-                      backgroundColor: 'var(--accent)',
-                      color: 'var(--accent-fg)',
-                    }}
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    Download QR
-                  </div>
-                  <div
-                    className="flex items-center justify-center gap-1.5 py-2 px-3 text-[11px] font-semibold rounded-lg"
-                    style={{
-                      backgroundColor: 'var(--bg-muted)',
-                      color: 'var(--text-primary)',
-                      border: '1px solid var(--border-color)',
-                    }}
-                  >
-                    <Copy className="w-3.5 h-3.5" />
-                    Copy UPI ID
-                  </div>
-                </div>
-
-                <div
-                  className="w-full flex items-center justify-center gap-1.5 py-2 px-3 text-[11px] font-semibold rounded-lg"
-                  style={{
-                    backgroundColor: 'var(--success-bg)',
-                    color: 'var(--success-fg)',
-                  }}
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  I&apos;ve sent the gift!
-                </div>
-
-                {/* Mini Card Footer */}
-                <div
-                  className="mt-3 pt-2.5 text-center text-[10px]"
-                  style={{
-                    borderTop: '1px solid var(--border-color)',
-                    color: 'var(--text-secondary)',
-                  }}
-                >
-                  100% Free • 0% Platform Fee • Direct UPI
-                </div>
+              <div className="relative w-full max-w-92 sm:max-w-112 lg:max-w-124 mx-auto lg:mr-0">
+                <BrandVisual
+                  variant="hero"
+                  aria-label="Matte blush-cream gift box tied with a coral-orange satin ribbon and a handwritten You're awesome! note card"
+                />
               </div>
             </div>
           </section>
@@ -721,7 +489,7 @@ export function LandingPage() {
                     boxShadow: '0 14px 28px rgba(0, 0, 0, 0.28)',
                   }}
                 >
-                  <Gift className="w-4 h-4" />
+                  <BrandVisual variant="mark" size={22} />
                   <span>Support Me</span>
                 </div>
 
@@ -907,8 +675,8 @@ export function LandingPage() {
             }}
           >
             <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-2xl bg-white/10 flex items-center justify-center shrink-0">
-                <Gift className="w-6 h-6 text-white" />
+              <div className="shrink-0 flex items-center justify-center -my-2">
+                <BrandVisual variant="celebrate" size={76} className="w-16 h-16 sm:w-20 sm:h-20" />
               </div>
               <div>
                 <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">

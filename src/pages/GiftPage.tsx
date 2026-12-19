@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Check } from 'lucide-react'
 import { GiftCard } from '@/components/GiftCard'
 import { CreatorProfilePane } from '@/components/CreatorProfilePane'
+import { BrandVisual } from '@/components/BrandVisual'
 import { Footer } from '@/components/Footer'
 import { decodeConfig, DEFAULT_CONFIG, ThemeId, THEMES } from '@/lib/config'
 
@@ -208,10 +209,11 @@ export function GiftPage() {
                 <CreatorProfilePane config={config} section="projects" />
               ) : (
                 <div
-                  className="py-8 text-center text-xs"
+                  className="py-8 flex flex-col items-center justify-center text-center text-xs"
                   style={{ color: 'var(--text-secondary)' }}
                 >
-                  No projects added yet.
+                  <BrandVisual variant="empty-projects" size={44} className="mb-2" />
+                  <span>No projects added yet.</span>
                 </div>
               )}
             </div>

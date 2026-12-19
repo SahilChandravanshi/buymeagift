@@ -26,6 +26,7 @@ import { CreatorProfilePane } from '@/components/CreatorProfilePane'
 import { CustomAvatar } from '@/components/CustomAvatar'
 import { AvatarStudioModal } from '@/components/AvatarStudioModal'
 import { GiftIcon } from '@/components/GiftIcon'
+import { BrandVisual } from '@/components/BrandVisual'
 import {
   AVATAR_BG_COLORS,
   AvatarConfig,
@@ -128,7 +129,7 @@ export function BuilderPage() {
   const iframeSnippet = `<iframe src="${embedUrl}" width="460" height="720" style="border:none; border-radius:${config.borderRadius}px; max-width:100%;" loading="lazy"></iframe>`
 
   const floatingSnippet = `<!-- Buy Me a Gift Floating Button -->
-<button id="bmag-btn" onclick="document.getElementById('bmag-modal').style.display='flex'" style="position:fixed;bottom:20px;right:20px;z-index:9998;display:inline-flex;align-items:center;gap:8px;background:#18181b;color:#fff;border:none;border-radius:999px;padding:12px 18px;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>Buy me a ${config.giftLabel || 'Gift'}</button>
+<button id="bmag-btn" onclick="document.getElementById('bmag-modal').style.display='flex'" style="position:fixed;bottom:20px;right:20px;z-index:9998;display:inline-flex;align-items:center;gap:8px;background:#18181b;color:#fff;border:none;border-radius:999px;padding:10px 18px 10px 13px;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.22);"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true" style="display:block;flex-shrink:0;"><path d="M47.2 16.8A21.5 21.5 0 1 0 53.4 33.5H45.5" fill="none" stroke="#ffffff" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 23.2c-3.6-5.6-9.2-4.4-7.6-.6 1 2.2 4.8 1.8 7.6 1.2z" fill="#f25c36"/><path d="M32 23.2c3.6-5.6 9.2-4.4 7.6-.6-1 2.2-4.8 1.8-7.6 1.2z" fill="#ff7348"/><rect x="20.2" y="23.8" width="9.8" height="5.4" rx="1.8" fill="#f25c36"/><rect x="34" y="23.8" width="9.8" height="5.4" rx="1.8" fill="#ff7348"/><rect x="21.6" y="30.8" width="8.4" height="12.6" rx="2" fill="#e84d27"/><rect x="34" y="30.8" width="8.4" height="12.6" rx="2" fill="#f25c36"/><rect x="30.8" y="23.8" width="2.4" height="19.6" rx="1.2" fill="#ffa07a"/></svg>Buy me a ${config.giftLabel || 'Gift'}</button>
 <div id="bmag-modal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
   <iframe src="${embedUrl}" width="460" height="720" style="border:none;border-radius:${config.borderRadius}px;max-width:100%;max-height:92vh;background:transparent;"></iframe>
 </div>`
@@ -333,14 +334,17 @@ export function BuilderPage() {
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {/* Compact Header + Edit Existing Link Toggle */}
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
-              Customize your UPI gift page
-            </h1>
-            <p className="mt-0.5 text-xs sm:text-sm" style={{ color: 'var(--text-secondary)' }}>
-              Pick a starter pack, customize your gift ladder, and switch themes from the top-right
-              menu.
-            </p>
+          <div className="flex items-center gap-3">
+            <BrandVisual variant="mark" size={38} className="hidden sm:inline-block" />
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
+                Customize your UPI gift page
+              </h1>
+              <p className="mt-0.5 text-xs sm:text-sm" style={{ color: 'var(--text-secondary)' }}>
+                Pick a starter pack, customize your gift ladder, and switch themes from the top-right
+                menu.
+              </p>
+            </div>
           </div>
 
           <button
@@ -371,6 +375,15 @@ export function BuilderPage() {
               boxShadow: 'var(--shadow-card)',
             }}
           >
+            <div
+              className="hidden sm:flex h-8 w-8 rounded-lg items-center justify-center shrink-0"
+              style={{
+                backgroundColor: 'var(--bg-muted)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <FolderInput className="w-4 h-4 opacity-80" />
+            </div>
             <input
               type="text"
               value={loadInput}
@@ -870,16 +883,34 @@ export function BuilderPage() {
 
                   {/* Scrollable Projects Area (shows up to ~5 projects before scrolling) */}
                   <div className="max-h-240 overflow-y-auto pr-1 space-y-2.5">
-                  {filteredShowcaseEntries.length === 0 && showcaseSearch.trim() ? (
+                  {config.showcase.length === 0 ? (
                     <div
-                      className="py-6 text-center text-xs rounded-xl"
+                      className="py-5 px-4 flex flex-col items-center justify-center text-center rounded-xl"
                       style={{
                         backgroundColor: 'var(--bg-muted)',
                         color: 'var(--text-secondary)',
                         border: '1px solid var(--border-color)',
                       }}
                     >
-                      No projects matching &ldquo;{showcaseSearch.trim()}&rdquo;.
+                      <BrandVisual variant="empty-projects" size={44} className="mb-2" />
+                      <p className="text-xs font-medium" style={{ color: 'var(--text-primary)' }}>
+                        No projects added yet
+                      </p>
+                      <p className="text-[11px] mt-0.5">
+                        Add your own projects below or load sample items to preview your Creator Page.
+                      </p>
+                    </div>
+                  ) : filteredShowcaseEntries.length === 0 && showcaseSearch.trim() ? (
+                    <div
+                      className="py-5 px-4 flex flex-col items-center justify-center text-center text-xs rounded-xl"
+                      style={{
+                        backgroundColor: 'var(--bg-muted)',
+                        color: 'var(--text-secondary)',
+                        border: '1px solid var(--border-color)',
+                      }}
+                    >
+                      <BrandVisual variant="empty-search" size={42} className="mb-1.5" />
+                      <span>No projects matching &ldquo;{showcaseSearch.trim()}&rdquo;.</span>
                     </div>
                   ) : null}
                   {filteredShowcaseEntries.map(({ item, idx }) => (
@@ -1496,10 +1527,11 @@ export function BuilderPage() {
                                 </div>
                               ) : (
                                 <div
-                                  className="py-6 text-center text-xs"
+                                  className="py-5 flex flex-col items-center justify-center text-center text-xs"
                                   style={{ color: 'var(--text-secondary)' }}
                                 >
-                                  No matching gift icons found.
+                                  <BrandVisual variant="empty-search" size={42} className="mb-1.5" />
+                                  <span>No matching gift icons found.</span>
                                 </div>
                               )
                             ) : (
@@ -1602,6 +1634,18 @@ export function BuilderPage() {
                 boxShadow: 'var(--shadow-card)',
               }}
             >
+              <div className="flex items-center justify-between gap-3 mb-3.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <BrandVisual variant="ready" size={40} />
+                  <div className="min-w-0">
+                    <h2 className="text-sm font-semibold leading-snug">Ready to share</h2>
+                    <p className="text-[11px] truncate" style={{ color: 'var(--text-secondary)' }}>
+                      Copy your page link, inline iframe widget, or floating corner button.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
               <div className="flex flex-wrap gap-1.5 mb-3">
                 <button
                   type="button"

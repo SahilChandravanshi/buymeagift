@@ -626,3 +626,46 @@
 .confetti-piece {
   animation: confetti-fall 1.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
+
+@keyframes brand-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes brand-bob {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.03);
+  }
+}
+
+.brand-float {
+  animation: brand-float 4.2s ease-in-out infinite;
+}
+
+.brand-float-slow {
+  animation: brand-float 5.2s ease-in-out infinite;
+}
+
+.brand-float-delayed {
+  animation: brand-float 4.8s ease-in-out 1.4s infinite;
+}
+
+.brand-bob {
+  animation: brand-bob 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-float,
+  .brand-float-slow,
+  .brand-float-delayed,
+  .brand-bob {
+    animation: none;
+  }
+}
