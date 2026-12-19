@@ -1445,7 +1445,7 @@ export function BuilderPage() {
                               type="text"
                               value={iconSearch}
                               onChange={(e) => setIconSearch(e.target.value)}
-                              placeholder="Search gifts (chai, gem, bull, perfume, book...)"
+                              placeholder="Search gifts (chai, perfume, attar, gem, bull, book...)"
                               className="w-full bg-transparent text-xs outline-none"
                               style={{ color: 'var(--text-primary)' }}
                             />

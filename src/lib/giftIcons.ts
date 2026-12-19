@@ -200,12 +200,24 @@ export const GIFT_ICON_CATEGORIES: GiftIconCategory[] = [
     id: 'lifestyle',
     label: 'Lifestyle & Style',
     icons: [
-      { id: 'scent-mist', label: 'Scent Mist', category: 'Lifestyle & Style', keywords: 'mist spray atomizer fragrance fresh bottle' },
       { id: 'sunglasses', label: 'Sunglasses', category: 'Lifestyle & Style', keywords: 'sunglasses shades eyewear fashion cool style' },
+      { id: 'wrist-watch', label: 'Classic Watch', category: 'Lifestyle & Style', keywords: 'watch wristwatch timepiece luxury fashion style' },
       { id: 'sneaker', label: 'Sneaker', category: 'Lifestyle & Style', keywords: 'sneaker shoe kicks streetwear fashion fit' },
-      { id: 'perfume', label: 'Perfume Flacon', category: 'Lifestyle & Style', keywords: 'perfume cologne fragrance scent glass bottle' },
-      { id: 'shopping-bag', label: 'Boutique Bag', category: 'Lifestyle & Style', keywords: 'shopping bag tote fashion wardrobe boutique' },
+      { id: 'tailored-suit', label: 'Sharp Blazer', category: 'Lifestyle & Style', keywords: 'suit blazer jacket menswear fashion formal style' },
+      { id: 'shopping-bag', label: 'Boutique Bag', category: 'Lifestyle & Style', keywords: 'shopping bag tote fashion wardrobe boutique gift' },
       { id: 'diamond-ring', label: 'Diamond Ring', category: 'Lifestyle & Style', keywords: 'ring diamond jewelry luxury style icon' },
+    ],
+  },
+  {
+    id: 'perfumes',
+    label: 'Perfumes & Scents',
+    icons: [
+      { id: 'scent-strip', label: 'Scent Blotter', category: 'Perfumes & Scents', keywords: 'blotter strip tester sniff perfume fragrance note' },
+      { id: 'decant-vial', label: '2ml Decant', category: 'Perfumes & Scents', keywords: 'decant sample vial atomizer perfume fragrance' },
+      { id: 'travel-spray', label: 'Travel Atomizer', category: 'Perfumes & Scents', keywords: 'travel spray mist pocket atomizer perfume cologne' },
+      { id: 'perfume', label: 'EDP Flacon', category: 'Perfumes & Scents', keywords: 'perfume edp cologne fragrance flacon bottle scent' },
+      { id: 'attar-bottle', label: 'Royal Attar', category: 'Perfumes & Scents', keywords: 'attar oud oil crystal bottle indian fragrance luxury' },
+      { id: 'discovery-set', label: 'Niche Coffret', category: 'Perfumes & Scents', keywords: 'discovery set coffret perfume box collector gift' },
     ],
   },
   {

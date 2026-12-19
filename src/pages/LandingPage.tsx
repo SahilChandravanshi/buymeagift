@@ -120,7 +120,7 @@ const STEPS = [
     step: '01',
     icon: LayoutGrid,
     title: 'Pick a starter pack',
-    desc: 'Choose from 18 creator niches or customize your own.',
+    desc: 'Choose from 19 creator niches or customize your own.',
   },
   {
     step: '02',
@@ -147,7 +147,7 @@ const FAQS = [
   },
   {
     q: 'Can I switch between 3D and 2D gift illustrations?',
-    a: 'Yes. Every one of our 112 custom gift icons across 18 creator niches—including Chai, Jewels, Dev, Food, Travel, Tech, Comedy, Lifestyle, Finance, and Books—is built in both 3D Clay and 2D Flat styles. Toggle between them anytime in the Gift Ladder header, and your chosen style carries over to shared pages, embeds, and downloaded QR cards.',
+    a: 'Yes. Every one of our 118 custom gift icons across 19 creator niches—including Chai, Jewels, Dev, Food, Travel, Tech, Comedy, Lifestyle, Perfumes, Finance, and Books—is built in both 3D Clay and 2D Flat styles. Toggle between them anytime in the Gift Ladder header, and your chosen style carries over to shared pages, embeds, and downloaded QR cards.',
   },
   {
     q: 'Can I use my own photo or create a custom avatar?',
