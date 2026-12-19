@@ -1,8 +1,12 @@
 import LZString from 'lz-string'
 import { DEFAULT_GIFT_ICON, GiftIconStyle, resolveGiftIconId } from '@/lib/giftIcons'
 
+export type SiteMode = 'light' | 'dark'
+
 export type ThemeId =
   | 'light' | 'dark' | 'cupcake' | 'bumblebee' | 'emerald' | 'corporate' | 'synthwave' | 'valentine' | 'halloween' | 'garden' | 'forest' | 'lofi' | 'pastel' | 'fantasy' | 'wireframe' | 'black' | 'luxury' | 'dracula' | 'cmyk' | 'autumn' | 'business' | 'night' | 'coffee' | 'winter' | 'dim' | 'nord' | 'sunset' | 'caramellatte' | 'silk'
+
+export type WidgetThemeId = 'auto' | ThemeId
 
 export const MIN_TIERS = 3
 export const MAX_TIERS = 6
@@ -350,7 +354,7 @@ export interface GiftConfig {
   upiId: string
   avatarUrl: string
   avatar: AvatarConfig
-  theme: ThemeId
+  theme: WidgetThemeId
   borderRadius: number
   iconStyle: GiftIconStyle
   giftLabel: string
@@ -435,6 +439,12 @@ export function resolveThemeId(value: string | null | undefined): ThemeId {
   if (!value) return 'light'
   if (THEMES.some((t) => t.id === value)) return value as ThemeId
   return LEGACY_THEME_MAP[value] ?? 'light'
+}
+
+export function resolveWidgetThemeId(value: string | null | undefined): WidgetThemeId {
+  if (!value || value === 'auto' || value === 'brand-light' || value === 'brand-dark') return 'auto'
+  if (THEMES.some((t) => t.id === value)) return value as ThemeId
+  return LEGACY_THEME_MAP[value] ?? 'auto'
 }
 
 export const STARTER_PACKS: StarterPack[] = [
@@ -731,7 +741,7 @@ export const DEFAULT_CONFIG: GiftConfig = {
   upiId: 'yourname@upi',
   avatarUrl: '',
   avatar: DEFAULT_AVATAR,
-  theme: 'light',
+  theme: 'auto',
   borderRadius: DEFAULT_RADIUS,
   iconStyle: '3d',
   giftLabel: 'Gift',
@@ -785,7 +795,7 @@ export function encodeConfig(config: GiftConfig): string {
           bg: config.avatar.bgColor,
         }
       : undefined,
-    th: config.theme,
+    th: config.theme && config.theme !== 'auto' ? config.theme : undefined,
     r: Math.max(MIN_RADIUS, Math.min(MAX_RADIUS, Math.round(config.borderRadius ?? DEFAULT_RADIUS))),
     is: config.iconStyle === '2d' ? '2d' : undefined,
     gl: config.giftLabel.trim().slice(0, 20),
@@ -869,7 +879,7 @@ export function decodeConfig(encoded: string | null): GiftConfig | null {
           : raw.a
             ? { ...DEFAULT_AVATAR, mode: 'photo' }
             : DEFAULT_AVATAR,
-        theme: resolveThemeId(raw.th),
+        theme: resolveWidgetThemeId(raw.th),
         borderRadius: typeof raw.r === 'number' ? Math.max(MIN_RADIUS, Math.min(MAX_RADIUS, Math.round(raw.r))) : DEFAULT_RADIUS,
         iconStyle: (raw.is === '2d' ? '2d' : '3d') as GiftIconStyle,
         giftLabel: String(raw.gl ?? 'Gift').slice(0, 20),
@@ -902,7 +912,7 @@ export function decodeConfig(encoded: string | null): GiftConfig | null {
         name: String(raw.name).slice(0, 60),
         bio: clampBio(String(raw.bio ?? '')),
         upiId: String(raw.upiId).trim(),
-        theme: resolveThemeId(raw.theme),
+        theme: resolveWidgetThemeId(raw.theme),
         giftLabel: String(raw.giftLabel ?? 'Gift').slice(0, 20),
         tiers: legacyAmounts.slice(0, MAX_TIERS).map((amt) => ({
           icon: DEFAULT_GIFT_ICON,

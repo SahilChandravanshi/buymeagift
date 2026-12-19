@@ -53,8 +53,8 @@ const FEATURES = [
   },
   {
     icon: SlidersHorizontal,
-    title: 'Custom Borders & 29 Themes',
-    desc: 'Adjust card border roundness and pick from 29 themes to match your personal brand.',
+    title: 'Custom Borders & 29 Widget Themes',
+    desc: 'Adjust card border roundness and style embedded widgets with 29 themes to match your site.',
   },
   {
     icon: Smartphone,
@@ -88,8 +88,8 @@ const STEPS = [
   {
     step: '02',
     icon: Palette,
-    title: 'Style with 29 themes',
-    desc: 'Match your brand with beautiful themes.',
+    title: 'Customize & style embeds',
+    desc: 'Switch 3D/2D gifts, borders, and 29 widget themes.',
   },
   {
     step: '03',
@@ -129,8 +129,8 @@ const FAQS = [
     a: 'Under Social Proof Links (optional) in the builder, enter your link or profile path for GitHub, X (Twitter), Instagram, YouTube, or your website (for example, github.com/yourname or youtube.com/@yourchannel). https:// is added automatically if left out, and links appear as icon buttons on the gift card and labeled buttons on the Creator Page.',
   },
   {
-    q: 'Can visitors switch themes or send a message with their gift?',
-    a: 'Yes. Public pages include the top-right theme selector starting on the theme you chose, so visitors can switch across all 29 built-in themes. Supporters can also tap Add message (optional) to write a short note up to 60 counted characters (spaces and special characters are not counted).',
+    q: 'Can visitors switch Light/Dark mode or send a message with their gift?',
+    a: 'Yes. All public pages share the official Buy Me a Gift Light and Dark modes (switchable anytime in the top-right), while embedded iframe and floating widgets support all 29 customizable themes to match any host website. Supporters can also tap Add message (optional) to write a short note up to 60 counted characters (spaces and special characters are not counted).',
   },
   {
     q: 'Can I edit my page after sharing the link?',
@@ -146,7 +146,11 @@ export function LandingPage() {
   return (
     <div
       className="min-h-screen flex flex-col transition-colors duration-200 overflow-x-clip"
-      style={{ backgroundColor: 'var(--bg-page)', color: 'var(--text-primary)' }}
+      style={{
+        backgroundColor: 'var(--bg-page)',
+        backgroundImage: 'var(--bg-page-glow)',
+        color: 'var(--text-primary)',
+      }}
     >
       <Navbar />
 
@@ -157,21 +161,17 @@ export function LandingPage() {
           <section className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
             <div className="lg:col-span-6 space-y-5 flex flex-col items-center text-center lg:items-start lg:text-left">
               <div
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium"
                 style={{
-                  backgroundColor: 'color-mix(in srgb, var(--secondary) 14%, var(--bg-card))',
+                  backgroundColor: 'var(--accent-soft)',
                   color: 'var(--text-primary)',
+                  border: '1px solid color-mix(in srgb, var(--accent) 22%, transparent)',
                 }}
               >
-                <Zap className="w-3.5 h-3.5 shrink-0 fill-current" />
+                <Zap className="w-3.5 h-3.5 shrink-0 fill-current" style={{ color: 'var(--accent)' }} />
                 <span>
                   0% Platform Fees{' '}
-                  <span
-                    className="font-semibold"
-                    style={{
-                      color: 'color-mix(in srgb, var(--secondary) 80%, var(--text-primary))',
-                    }}
-                  >
+                  <span className="font-semibold" style={{ color: 'var(--accent)' }}>
                     Forever
                   </span>
                 </span>
@@ -180,12 +180,21 @@ export function LandingPage() {
               <h1 className="text-4xl sm:text-5xl lg:text-[44px] xl:text-[56px] font-bold tracking-tight leading-[1.08]">
                 Support. Get Gifts.
                 <br />
-                <span
-                  style={{
-                    color: 'color-mix(in srgb, var(--secondary) 80%, var(--text-primary))',
-                  }}
-                >
-                  Grow Together.
+                <span className="relative inline-flex items-center gap-1.5" style={{ color: 'var(--accent)' }}>
+                  <span>Grow Together.</span>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 28 32"
+                    className="w-5 h-6 sm:w-6 sm:h-7 shrink-0 -mt-3 opacity-90"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                  >
+                    <path d="M5 10 L13 4" />
+                    <path d="M8 17 L21 15" />
+                    <path d="M6 24 L15 27" />
+                  </svg>
                 </span>
               </h1>
 
@@ -199,10 +208,11 @@ export function LandingPage() {
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
                 <Link
                   to="/builder"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold transition-opacity hover:opacity-90"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold transition-all hover:opacity-95 hover:-translate-y-0.5"
                   style={{
                     backgroundColor: 'var(--accent)',
                     color: 'var(--accent-fg)',
+                    boxShadow: 'var(--shadow-accent)',
                   }}
                 >
                   Create Your Gift Page
@@ -210,10 +220,14 @@ export function LandingPage() {
                 </Link>
                 <a
                   href="#how-it-works"
-                  className="inline-flex items-center gap-2 px-4 py-3 rounded-full text-sm font-medium transition-opacity hover:opacity-80"
-                  style={{ color: 'var(--text-primary)' }}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-medium transition-opacity hover:opacity-85"
+                  style={{
+                    backgroundColor: 'var(--bg-card)',
+                    color: 'var(--text-primary)',
+                    border: '1px solid var(--border-color)',
+                  }}
                 >
-                  <PlayCircle className="w-4 h-4 opacity-75" />
+                  <PlayCircle className="w-4 h-4" style={{ color: 'var(--accent)' }} />
                   See How It Works
                 </a>
               </div>
@@ -263,7 +277,15 @@ export function LandingPage() {
                         style={{ backgroundColor: 'var(--border-color)' }}
                       />
                     )}
-                    <Icon className="w-4 h-4 shrink-0 opacity-85" />
+                    <span
+                      className="h-8 w-8 rounded-full flex items-center justify-center shrink-0"
+                      style={{
+                        backgroundColor: 'var(--accent-soft)',
+                        color: 'var(--accent)',
+                      }}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </span>
                     <span className="text-xs sm:text-sm font-medium whitespace-nowrap">
                       {item.label}
                     </span>
@@ -291,7 +313,7 @@ export function LandingPage() {
               <svg
                 aria-hidden="true"
                 viewBox="0 0 80 30"
-                className="hidden lg:block w-20 h-7 ml-auto mr-2 mt-2 opacity-60"
+                className="hidden lg:block w-20 h-7 ml-auto mr-2 mt-2 opacity-80" style={{ color: 'var(--accent)' }}
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
@@ -400,8 +422,8 @@ export function LandingPage() {
                     <div
                       className="h-9 w-9 shrink-0 rounded-xl flex items-center justify-center"
                       style={{
-                        backgroundColor: 'color-mix(in srgb, var(--secondary) 14%, var(--bg-muted))',
-                        color: 'var(--text-primary)',
+                        backgroundColor: 'var(--accent-soft)',
+                        color: 'var(--accent)',
                       }}
                     >
                       <Icon className="w-4 h-4" />
@@ -425,8 +447,9 @@ export function LandingPage() {
           <div
             className="rounded-3xl p-6 sm:p-10 flex flex-col lg:flex-row items-center gap-8 overflow-hidden"
             style={{
-              backgroundColor: 'color-mix(in srgb, var(--secondary) 8%, var(--bg-card))',
+              backgroundColor: 'color-mix(in srgb, var(--accent) 6%, var(--bg-card))',
               border: '1px solid var(--border-color)',
+              boxShadow: 'var(--shadow-card)',
             }}
           >
             {/* Clean Browser Window + Floating Button Illustration */}
@@ -525,10 +548,9 @@ export function LandingPage() {
               title="Open builder to embed widget"
               className="h-11 w-11 rounded-full shrink-0 inline-flex items-center justify-center transition-transform hover:scale-105"
               style={{
-                backgroundColor: 'var(--bg-card)',
-                color: 'var(--text-primary)',
-                border: '1px solid var(--border-color)',
-                boxShadow: 'var(--shadow-card)',
+                backgroundColor: 'var(--accent)',
+                color: 'var(--accent-fg)',
+                boxShadow: 'var(--shadow-accent)',
               }}
             >
               <ArrowRight className="w-4 h-4" />
@@ -571,9 +593,9 @@ export function LandingPage() {
                   <span
                     className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full mb-2.5"
                     style={{
-                      backgroundColor: 'var(--bg-card)',
-                      color: 'var(--text-primary)',
-                      border: '1px solid var(--border-color)',
+                      backgroundColor: 'var(--accent-soft)',
+                      color: 'var(--accent)',
+                      border: '1px solid color-mix(in srgb, var(--accent) 22%, transparent)',
                     }}
                   >
                     {s.step}
@@ -582,9 +604,9 @@ export function LandingPage() {
                   <div
                     className="h-14 w-14 rounded-full flex items-center justify-center mb-4"
                     style={{
-                      backgroundColor: 'color-mix(in srgb, var(--secondary) 14%, var(--bg-card))',
-                      color: 'var(--text-primary)',
-                      border: '1px solid var(--border-color)',
+                      backgroundColor: 'var(--accent-soft)',
+                      color: 'var(--accent)',
+                      border: '1px solid color-mix(in srgb, var(--accent) 22%, transparent)',
                     }}
                   >
                     <Icon className="w-6 h-6" />
@@ -602,26 +624,27 @@ export function LandingPage() {
             })}
           </div>
 
-          {/* Live Theme Selector Callout */}
+          {/* Widget Themes & Brand Mode Callout */}
           <div className="mt-8 sm:mt-10 flex justify-center">
             <p
               className="inline-flex flex-wrap items-center justify-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-[13px] text-center"
               style={{
-                backgroundColor: 'color-mix(in srgb, var(--secondary) 10%, var(--bg-card))',
+                backgroundColor: 'var(--bg-card)',
                 color: 'var(--text-secondary)',
                 border: '1px solid var(--border-color)',
+                boxShadow: 'var(--shadow-card)',
               }}
             >
               <Palette
-                className="w-3.5 h-3.5 shrink-0 opacity-85"
-                style={{ color: 'var(--text-primary)' }}
+                className="w-3.5 h-3.5 shrink-0"
+                style={{ color: 'var(--accent)' }}
               />
               <span>
-                Want to preview them live? Try switching between all{' '}
+                Embedding on your own site? Pick from{' '}
                 <strong className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-                  29 themes
+                  29 widget themes
                 </strong>{' '}
-                using the theme selector in the top-right corner.
+                inside the Builder to match any blog or portfolio—or toggle Light &amp; Dark mode above.
               </span>
             </p>
           </div>
@@ -667,11 +690,10 @@ export function LandingPage() {
           <div
             className="rounded-3xl p-6 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
             style={{
-              background:
-                'radial-gradient(circle at 80% 20%, #272730 0%, #14151a 60%, #111216 100%)',
+              background: 'var(--cta-bg)',
               color: '#f4f4f5',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              boxShadow: '0 20px 50px rgba(0, 0, 0, 0.22)',
+              border: '1px solid var(--cta-border)',
+              boxShadow: '0 20px 50px rgba(15, 20, 34, 0.28)',
             }}
           >
             <div className="flex items-center gap-4">
@@ -682,7 +704,7 @@ export function LandingPage() {
                 <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                   Ready to get started?
                 </h2>
-                <p className="mt-0.5 text-xs sm:text-sm text-zinc-400">
+                <p className="mt-0.5 text-xs sm:text-sm text-zinc-300/80">
                   Turn your support into something more meaningful.
                 </p>
               </div>
@@ -690,7 +712,12 @@ export function LandingPage() {
 
             <Link
               to="/builder"
-              className="self-center md:self-auto inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold bg-white text-zinc-900 transition-opacity hover:opacity-90 shrink-0"
+              className="self-center md:self-auto inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold transition-all hover:opacity-95 hover:-translate-y-0.5 shrink-0"
+              style={{
+                backgroundColor: 'var(--accent)',
+                color: '#ffffff',
+                boxShadow: 'var(--shadow-accent)',
+              }}
             >
               Create Your Gift Page
               <ArrowRight className="w-4 h-4" />

@@ -10,6 +10,7 @@ import {
   LayoutGrid,
   IndianRupee,
   Link2,
+  Palette,
   MessageSquareHeart,
   Pin,
   Plus,
@@ -56,12 +57,15 @@ import {
   SocialLinks,
   STARTER_PACKS,
   THEMES,
+  WidgetThemeId,
 } from '@/lib/config'
 import { ALL_GIFT_ICONS, DEFAULT_GIFT_ICON, GIFT_ICON_CATEGORIES, GiftIconStyle } from '@/lib/giftIcons'
 import { useTheme } from '@/context/ThemeContext'
 
 export function BuilderPage() {
-  const { theme, setTheme } = useTheme()
+  const { mode } = useTheme()
+  const [widgetTheme, setWidgetTheme] = useState<WidgetThemeId>('auto')
+  const [previewTarget, setPreviewTarget] = useState<'brand' | 'widget'>('brand')
   const [config, setConfig] = useState<Omit<GiftConfig, 'theme'>>({
     name: '',
     bio: DEFAULT_CONFIG.bio,
@@ -96,9 +100,9 @@ export function BuilderPage() {
   const fullConfig: GiftConfig = useMemo(
     () => ({
       ...config,
-      theme,
+      theme: widgetTheme,
     }),
-    [config, theme]
+    [config, widgetTheme]
   )
 
   const searchedIcons = useMemo(() => {
@@ -306,7 +310,7 @@ export function BuilderPage() {
       showcaseHeading: parsed.showcaseHeading ?? 'Things I Make',
       showcase: parsed.showcase ?? [],
     })
-    setTheme(parsed.theme)
+    setWidgetTheme(parsed.theme)
     setActivePackId('')
     setLoadStatus('success')
     setTimeout(() => {
@@ -322,12 +326,20 @@ export function BuilderPage() {
     setTimeout(() => setCopiedKey(null), 2000)
   }
 
-  const activeThemeName = THEMES.find((t) => t.id === theme)?.name ?? 'Light'
+  const activeWidgetThemeObj =
+    widgetTheme === 'auto' ? undefined : THEMES.find((t) => t.id === widgetTheme)
+  const activeWidgetThemeName = activeWidgetThemeObj?.name ?? 'Match Brand (Auto)'
+  const resolvedPreviewWidgetTheme =
+    widgetTheme === 'auto' ? (mode === 'dark' ? 'brand-dark' : 'brand-light') : widgetTheme
 
   return (
     <div
       className="min-h-screen flex flex-col transition-colors duration-200"
-      style={{ backgroundColor: 'var(--bg-page)', color: 'var(--text-primary)' }}
+      style={{
+        backgroundColor: 'var(--bg-page)',
+        backgroundImage: 'var(--bg-page-glow)',
+        color: 'var(--text-primary)',
+      }}
     >
       <Navbar compactPreviewUrl={compactShareUrl} creatorPreviewUrl={creatorShareUrl} />
 
@@ -341,8 +353,8 @@ export function BuilderPage() {
                 Customize your UPI gift page
               </h1>
               <p className="mt-0.5 text-xs sm:text-sm" style={{ color: 'var(--text-secondary)' }}>
-                Pick a starter pack, customize your gift ladder, and switch themes from the top-right
-                menu.
+                Pick a starter pack, customize your gift ladder, and style embedded widgets under
+                Share &amp; Embed.
               </p>
             </div>
           </div>
@@ -1649,7 +1661,7 @@ export function BuilderPage() {
               <div className="flex flex-wrap gap-1.5 mb-3">
                 <button
                   type="button"
-                  onClick={() => setActiveTab('link')}
+                  onClick={() => { setActiveTab('link'); setPreviewTarget('brand') }}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer"
                   style={{
                     backgroundColor: activeTab === 'link' ? 'var(--accent)' : 'var(--bg-muted)',
@@ -1661,7 +1673,7 @@ export function BuilderPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveTab('embed')}
+                  onClick={() => { setActiveTab('embed'); setPreviewTarget('widget') }}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer"
                   style={{
                     backgroundColor: activeTab === 'embed' ? 'var(--accent)' : 'var(--bg-muted)',
@@ -1673,7 +1685,7 @@ export function BuilderPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveTab('floating')}
+                  onClick={() => { setActiveTab('floating'); setPreviewTarget('widget') }}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer"
                   style={{
                     backgroundColor:
@@ -1829,19 +1841,160 @@ export function BuilderPage() {
                   </button>
                 </div>
               )}
+
+              {/* Widget & Embed Theme Selector (Strictly for iframe & Floating Widgets) */}
+              <div
+                className="mt-5 pt-4 space-y-3"
+                style={{ borderTop: '1px solid var(--border-color)' }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-1.5 text-xs font-semibold">
+                      <Palette className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
+                      <span>Widget &amp; Embed Themes</span>
+                      <span
+                        className="text-[10px] font-medium px-1.5 py-0.5 rounded-full"
+                        style={{
+                          backgroundColor: 'var(--accent-soft)',
+                          color: 'var(--accent)',
+                        }}
+                      >
+                        Embeds only
+                      </span>
+                    </div>
+                    <p
+                      className="text-[11px] mt-0.5 leading-snug"
+                      style={{ color: 'var(--text-secondary)' }}
+                    >
+                      Match embedded widgets to your website. Your public Compact Card &amp; Creator
+                      Page always keep the official Buy Me a Gift Light/Dark identity.
+                    </p>
+                  </div>
+                  <span
+                    className="text-[11px] font-medium px-2 py-0.5 rounded-md shrink-0"
+                    style={{
+                      backgroundColor: 'var(--bg-muted)',
+                      color: 'var(--text-primary)',
+                      border: '1px solid var(--border-color)',
+                    }}
+                  >
+                    {activeWidgetThemeName}
+                  </span>
+                </div>
+
+                <div className="max-h-44 overflow-y-auto pr-1 grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                  {/* Match Brand Theme (Auto) */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWidgetTheme('auto')
+                      setPreviewTarget('widget')
+                    }}
+                    className="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-lg text-left transition-all cursor-pointer"
+                    style={{
+                      backgroundColor:
+                        widgetTheme === 'auto' ? 'var(--tile-active-bg)' : 'var(--bg-muted)',
+                      color: 'var(--text-primary)',
+                      border: `1.5px solid ${
+                        widgetTheme === 'auto' ? 'var(--accent)' : 'var(--border-color)'
+                      }`,
+                    }}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className="grid grid-cols-2 gap-0.5 p-1 rounded border border-black/15 shrink-0"
+                        style={{ backgroundColor: '#fff8f4' }}
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: '#171c28' }} />
+                        <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: '#f25c36' }} />
+                        <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: '#111318' }} />
+                        <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: '#ff6a42' }} />
+                      </span>
+                      <span className="text-[11px] font-medium truncate">Brand (Auto)</span>
+                    </div>
+                    {widgetTheme === 'auto' && (
+                      <Check className="w-3 h-3 shrink-0" style={{ color: 'var(--accent)' }} />
+                    )}
+                  </button>
+
+                  {THEMES.map((t) => {
+                    const active = widgetTheme === t.id
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => {
+                          setWidgetTheme(t.id)
+                          setPreviewTarget('widget')
+                        }}
+                        className="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-lg text-left transition-all cursor-pointer"
+                        style={{
+                          backgroundColor: active ? 'var(--tile-active-bg)' : 'var(--bg-muted)',
+                          color: 'var(--text-primary)',
+                          border: `1.5px solid ${active ? 'var(--accent)' : 'var(--border-color)'}`,
+                        }}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span
+                            className="grid grid-cols-2 gap-0.5 p-1 rounded border border-black/15 shrink-0"
+                            style={{ backgroundColor: t.bg }}
+                          >
+                            <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: t.text }} />
+                            <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: t.accent }} />
+                            <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: t.secondary }} />
+                            <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: t.swatch }} />
+                          </span>
+                          <span className="text-[11px] font-medium truncate">{t.name}</span>
+                        </div>
+                        {active && (
+                          <Check className="w-3 h-3 shrink-0" style={{ color: 'var(--accent)' }} />
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
             </section>
           </div>
 
-          {/* Right: Sticky Balanced Live Preview */}
+          {/* Right: Sticky Balanced Live Preview Canvas */}
           <div className="lg:col-span-5 lg:sticky lg:top-20 w-full max-w-115 mx-auto lg:ml-auto lg:mr-0">
-            <div className="flex items-center justify-between gap-2 mb-2 px-1">
-              <span
-                className="text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: 'var(--text-secondary)' }}
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1">
+              {/* Official Brand Page vs Embedded Widget Preview Switch */}
+              <div
+                className="inline-flex items-center p-0.5 rounded-lg"
+                style={{
+                  backgroundColor: 'var(--bg-muted)',
+                  border: '1px solid var(--border-color)',
+                }}
               >
-                Live Preview
-              </span>
-              {config.layout === 'creator' ? (
+                <button
+                  type="button"
+                  onClick={() => setPreviewTarget('brand')}
+                  className="px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer"
+                  style={{
+                    backgroundColor: previewTarget === 'brand' ? 'var(--bg-card)' : 'transparent',
+                    color: previewTarget === 'brand' ? 'var(--text-primary)' : 'var(--text-secondary)',
+                    boxShadow: previewTarget === 'brand' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                  }}
+                >
+                  Brand Page
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewTarget('widget')}
+                  className="px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer"
+                  style={{
+                    backgroundColor: previewTarget === 'widget' ? 'var(--bg-card)' : 'transparent',
+                    color: previewTarget === 'widget' ? 'var(--text-primary)' : 'var(--text-secondary)',
+                    boxShadow: previewTarget === 'widget' ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                  }}
+                >
+                  Widget Preview
+                </button>
+              </div>
+
+              {previewTarget === 'brand' && config.layout === 'creator' ? (
                 <div
                   className="inline-flex items-center p-0.5 rounded-md"
                   style={{
@@ -1874,12 +2027,38 @@ export function BuilderPage() {
                 </div>
               ) : (
                 <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                  Theme: {activeThemeName}
+                  {previewTarget === 'widget'
+                    ? `Widget: ${activeWidgetThemeName}`
+                    : `Brand: ${mode === 'dark' ? 'Dark' : 'Light'}`}
                 </span>
               )}
             </div>
 
-            {config.layout === 'creator' && previewPane === 'left' ? (
+            {previewTarget === 'widget' ? (
+              <div className="space-y-2.5">
+                <GiftCard
+                  config={fullConfig}
+                  widgetTheme={resolvedPreviewWidgetTheme}
+                  compact
+                  fullWidth
+                  showAttribution
+                />
+                {activeTab === 'floating' && (
+                  <div className="flex justify-end px-1">
+                    <div
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold text-white"
+                      style={{
+                        backgroundColor: '#18181b',
+                        boxShadow: '0 8px 20px rgba(0,0,0,0.22)',
+                      }}
+                    >
+                      <BrandVisual variant="mark" size={18} />
+                      <span>Buy me a {config.giftLabel || 'Gift'}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : config.layout === 'creator' && previewPane === 'left' ? (
               <div
                 className="p-5 rounded-2xl"
                 style={{

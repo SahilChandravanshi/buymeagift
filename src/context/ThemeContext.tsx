@@ -1,32 +1,43 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react'
-import { resolveThemeId, ThemeId } from '@/lib/config'
+import { SiteMode } from '@/lib/config'
 
 interface ThemeContextValue {
-  theme: ThemeId
-  setTheme: (theme: ThemeId) => void
+  mode: SiteMode
+  setMode: (mode: SiteMode) => void
+  toggleMode: () => void
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null)
-const STORAGE_KEY = 'buy-me-a-gift-theme'
+const STORAGE_KEY = 'buy-me-a-gift-mode'
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeId>(() => {
+  const [mode, setModeState] = useState<SiteMode>(() => {
     if (typeof window === 'undefined') return 'light'
-    const saved = window.localStorage.getItem(STORAGE_KEY)
-    return resolveThemeId(saved)
-  })
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
     try {
-      window.localStorage.setItem(STORAGE_KEY, theme)
+      const saved = window.localStorage.getItem(STORAGE_KEY)
+      if (saved === 'dark' || saved === 'light') return saved
     } catch {
       // Ignore private browsing storage errors
     }
-  }, [theme])
+    return 'light'
+  })
+
+  useEffect(() => {
+    document.documentElement.setAttribute(
+      'data-theme',
+      mode === 'dark' ? 'brand-dark' : 'brand-light'
+    )
+    try {
+      window.localStorage.setItem(STORAGE_KEY, mode)
+    } catch {
+      // Ignore private browsing storage errors
+    }
+  }, [mode])
+
+  const toggleMode = () => setModeState((prev) => (prev === 'dark' ? 'light' : 'dark'))
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme: setThemeState }}>
+    <ThemeContext.Provider value={{ mode, setMode: setModeState, toggleMode }}>
       {children}
     </ThemeContext.Provider>
   )

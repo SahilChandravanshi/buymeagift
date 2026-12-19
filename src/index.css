@@ -1,8 +1,78 @@
 @import "tailwindcss";
 
-/* 29 Refined DaisyUI-Inspired Themes (Muted, Professional Palettes) */
+/* =====================================================================
+   Official Buy Me a Gift Brand Identity (Light & Dark Modes)
+   Warm Blush-Porcelain & Coral (Light) + Warm Obsidian Studio & Coral (Dark)
+   ===================================================================== */
 
 :root,
+[data-theme="brand-light"] {
+  color-scheme: light;
+  --bg-page: #fff8f4;
+  --bg-page-glow: radial-gradient(circle at 86% 6%, rgba(242, 92, 54, 0.08), transparent 36%), radial-gradient(circle at 6% 14%, rgba(255, 179, 142, 0.14), transparent 32%);
+  --bg-header: color-mix(in srgb, #fff8f4 88%, transparent);
+  --bg-card: #ffffff;
+  --bg-muted: #f9efe9;
+  --bg-input: #fffaf7;
+  --text-primary: #171c28;
+  --text-secondary: #646063;
+  --border-color: #eedfd6;
+  --accent: #f25c36;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(242, 92, 54, 0.11);
+  --secondary: #f25c36;
+  --tile-active-bg: #fff0e8;
+  --tile-active-fg: #171c28;
+  --tile-active-divider: rgba(242, 92, 54, 0.24);
+  --cta-bg: radial-gradient(circle at 82% 22%, #242b3d 0%, #171c28 60%, #121621 100%);
+  --cta-border: rgba(255, 255, 255, 0.08);
+  --success-bg: #15803d;
+  --success-fg: #ffffff;
+  --qr-fg: #171c28;
+  --radius-card: 1rem;
+  --shadow-card: 0 6px 24px rgba(120, 62, 36, 0.055);
+  --shadow-accent: 0 8px 22px rgba(242, 92, 54, 0.28);
+}
+
+[data-theme="brand-dark"] {
+  color-scheme: dark;
+  --bg-page: #111318;
+  --bg-page-glow: radial-gradient(circle at 86% 6%, rgba(255, 106, 66, 0.11), transparent 38%), radial-gradient(circle at 8% 16%, rgba(242, 92, 54, 0.06), transparent 34%);
+  --bg-header: color-mix(in srgb, #111318 88%, transparent);
+  --bg-card: #191c24;
+  --bg-muted: #212530;
+  --bg-input: #14171f;
+  --text-primary: #f6f3ef;
+  --text-secondary: #9fa3b0;
+  --border-color: #2a2f3d;
+  --accent: #ff6a42;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(255, 106, 66, 0.15);
+  --secondary: #ff6a42;
+  --tile-active-bg: rgba(255, 106, 66, 0.14);
+  --tile-active-fg: #f6f3ef;
+  --tile-active-divider: rgba(255, 106, 66, 0.28);
+  --cta-bg: radial-gradient(circle at 82% 22%, #252a38 0%, #171a23 62%, #13161e 100%);
+  --cta-border: rgba(255, 255, 255, 0.09);
+  --success-bg: #16a34a;
+  --success-fg: #ffffff;
+  --qr-fg: #171c28;
+  --radius-card: 1rem;
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.36);
+  --shadow-accent: 0 8px 24px rgba(255, 106, 66, 0.32);
+}
+
+/* Reset brand-only tokens when rendering any of the 29 embedded widget themes */
+[data-theme]:not([data-theme^="brand-"]) {
+  --tile-active-bg: var(--accent);
+  --tile-active-fg: var(--accent-fg);
+  --tile-active-divider: rgba(255, 255, 255, 0.22);
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--bg-muted));
+  --shadow-accent: 0 6px 18px rgba(0, 0, 0, 0.14);
+}
+
+/* 29 Refined DaisyUI-Inspired Widget Themes (For Embeds Only) */
+
 [data-theme="light"] {
   color-scheme: light;
   --bg-page: #f6f6f7;

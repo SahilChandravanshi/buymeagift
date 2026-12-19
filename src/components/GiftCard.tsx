@@ -22,6 +22,7 @@ import {
   GiftConfig,
   normalizeUrl,
   THEMES,
+  ThemeId,
 } from '@/lib/config'
 import { CustomAvatar } from '@/components/CustomAvatar'
 import { GiftIcon } from '@/components/GiftIcon'
@@ -33,6 +34,7 @@ interface GiftCardProps {
   fullWidth?: boolean
   hideProfileExtras?: boolean
   showAttribution?: boolean
+  widgetTheme?: ThemeId | 'brand-light' | 'brand-dark'
 }
 
 function XLogoIcon({ className = 'w-3.5 h-3.5' }: { className?: string }) {
@@ -52,7 +54,7 @@ function countMessageChars(text: string): number {
 
 const CONFETTI_COLORS = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6', '#ef4444']
 
-export function GiftCard({ config, compact = false, fullWidth = false, hideProfileExtras = false, showAttribution = false }: GiftCardProps) {
+export function GiftCard({ config, compact = false, fullWidth = false, hideProfileExtras = false, showAttribution = false, widgetTheme }: GiftCardProps) {
   const [selectedIndex, setSelectedIndex] = useState<number>(1)
   const [customAmount, setCustomAmount] = useState<string>('')
   const [note, setNote] = useState<string>('')
@@ -109,7 +111,8 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
     : `${activeTier?.name ?? 'Gift'} for ${config.name}`
   const upiUri = buildUpiUri(config.upiId.trim() || 'yourname@upi', config.name.trim() || 'Your Name', activeAmount, note || defaultNote)
 
-  const themeObj = THEMES.find((t) => t.id === config.theme) ?? THEMES[0]
+  const widgetThemeObj = widgetTheme && !widgetTheme.startsWith('brand-') ? THEMES.find((t) => t.id === widgetTheme) : undefined
+  const qrFgColor = widgetThemeObj?.qrFg ?? '#171c28'
   const iconStyle = config.iconStyle ?? '3d'
   const cardRadius = Math.max(0, Math.min(28, config.borderRadius ?? 16))
   const innerRadius = Math.round(cardRadius * 0.65)
@@ -253,7 +256,7 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
 
   return (
     <div
-      data-theme={config.theme}
+      data-theme={widgetTheme}
       className={`relative w-full ${fullWidth ? '' : 'max-w-115 mx-auto'} transition-colors duration-200`}
       style={{
         backgroundColor: 'var(--bg-card)',
@@ -477,8 +480,12 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
                       className="w-full h-full flex flex-col justify-between p-2.5 text-left transition-all cursor-pointer select-none"
                       style={{
                         borderRadius: `${innerRadius}px`,
-                        backgroundColor: isSelected ? 'var(--accent)' : 'var(--bg-muted)',
-                        color: isSelected ? 'var(--accent-fg)' : 'var(--text-primary)',
+                        backgroundColor: isSelected
+                          ? 'var(--tile-active-bg, var(--accent))'
+                          : 'var(--bg-muted)',
+                        color: isSelected
+                          ? 'var(--tile-active-fg, var(--accent-fg))'
+                          : 'var(--text-primary)',
                         border: `1.5px solid ${isSelected ? 'var(--accent)' : 'var(--border-color)'}`,
                       }}
                     >
@@ -512,7 +519,9 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
                         className="mt-2 pt-1.5 text-xs font-semibold leading-tight truncate w-full text-center"
                         style={{
                           borderTop: `1px solid ${
-                            isSelected ? 'rgba(255,255,255,0.22)' : 'var(--border-color)'
+                            isSelected
+                              ? 'var(--tile-active-divider, rgba(255,255,255,0.22))'
+                              : 'var(--border-color)'
                           }`,
                         }}
                       >
@@ -573,7 +582,7 @@ export function GiftCard({ config, compact = false, fullWidth = false, hideProfi
               <QRCodeCanvas
                 value={upiUri}
                 size={compact ? 192 : 212}
-                fgColor={themeObj.qrFg}
+                fgColor={qrFgColor}
                 bgColor="#ffffff"
                 level="M"
                 includeMargin={false}
